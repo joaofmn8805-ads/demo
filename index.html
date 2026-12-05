@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sono Profundo · demo</title>
+<meta name="description" content="Demo jogável de Sono Profundo, um jogo de sobrevivência com câmeras fixas num bloco de moradia estudantil.">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Archivo+Narrow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bone:#ece3d0;--muted:#a3957f;--line:#4a3e31;--amber:#ffb35c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1c140d,#050403 70%);color:var(--bone);font:17px/1.6 Spectral,Georgia,serif;min-height:100vh}
+main{max-width:680px;margin:0 auto;padding:56px 16px 64px}
+.k{font:600 13px "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+h1{font-weight:600;font-size:clamp(44px,10vw,76px);line-height:1;margin:10px 0 14px;letter-spacing:-.02em}
+p{margin:0 0 16px}.muted{color:var(--muted)}
+.play{display:inline-block;margin:10px 0 34px;font:600 18px "Archivo Narrow",sans-serif;color:#1a120a;background:var(--amber);border-radius:6px;padding:14px 30px;text-decoration:none}
+.play:hover{background:#ffc47e}.play:focus-visible,button:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+section{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+h2{font-size:26px;margin:0 0 10px;font-weight:600}
+ul{padding-left:20px;margin:0 0 16px}li{margin-bottom:4px}
+kbd{font:600 13px "Archivo Narrow";border:1px solid #6b5a44;border-radius:3px;padding:1px 6px;color:var(--amber)}
+.pix{background:#15100b;border:1px solid var(--line);border-radius:8px;padding:18px}
+.pix .lb{font:600 12px "Archivo Narrow";letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.key{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.key code{flex:1 1 220px;font:15px ui-monospace,monospace;background:#0b0806;border:1px solid #3a2f24;border-radius:5px;padding:11px 12px;word-break:break-all;color:var(--bone)}
+.key button{font:600 15px "Archivo Narrow",sans-serif;color:var(--bone);background:#241e18;border:1px solid #6b5a44;border-radius:5px;padding:10px 18px;min-height:44px;cursor:pointer}
+footer{margin-top:44px;font-size:14px;color:#6f6455}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Demo jogável · em desenvolvimento</div>
+  <h1>Sono Profundo</h1>
+  <p>Você acorda no quarto do meio do apartamento 507, Bloco E, quinto andar da moradia estudantil. O celular diz que se passaram sete anos. A luz não funciona, a porta está trancada por dentro, e no corredor alguém montou uma barricada.</p>
+  <p class="muted">Sobrevivência com câmeras fixas, quebra-cabeças de quarto em quarto e uma história que vai se abrindo apartamento por apartamento.</p>
+  <a class="play" href="jogo/">Jogar a demo</a>
+
+  <section>
+    <h2>Como jogar</h2>
+    <ul>
+      <li><b>Computador:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar, segure <kbd>F</kbd> para correr, mouse para olhar (clique na tela), <kbd>E</kbd> usar, <kbd>Tab</kbd> celular.</li>
+      <li><b>Celular:</b> analógico à esquerda para andar, arraste a tela para olhar, botões Usar, Correr e Celular à direita.</li>
+      <li>Use fones, se puder. O jogo salva quando você grava um relato no celular.</li>
+    </ul>
+    <p class="muted">O que já existe: o quarto, a sala do apartamento, a criação de personagem no espelho e o corredor do 5º andar.</p>
+  </section>
+
+  <section>
+    <h2>Quer ver o projeto continuar?</h2>
+    <p>Sono Profundo é feito por uma pessoa só, no tempo livre. Cada apartamento do corredor vai ter a sua história, e ainda faltam personagens realistas, animações e os outros blocos. Se você gostou da demo e quiser ajudar, qualquer valor via PIX faz diferença.</p>
+    <div class="pix">
+      <div class="lb">Chave PIX</div>
+      <div class="key"><code id="pixKey">CHAVE-PIX-AQUI</code><button id="copy" type="button">Copiar chave</button></div>
+      <p class="muted" id="copied" style="margin:10px 0 0" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer>Sono Profundo · demo. Personagens e lugares desta história são ficção.</footer>
+</main>
+<script>
+document.getElementById('copy').onclick=async()=>{const k=document.getElementById('pixKey').textContent.trim();const out=document.getElementById('copied');
+  try{await navigator.clipboard.writeText(k);out.textContent='Chave copiada. Obrigado!';}catch(e){out.textContent='Não deu para copiar automaticamente. Selecione a chave acima.';}};
+</script>
+</body>
+</html>
