@@ -3,15 +3,17 @@
 let LOLA=null;const LB={};const LBIND={};const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_ax=new THREE.Vector3();
 const AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
 function lolaLoad(){if(!window.THREE||!THREE.FBXLoader)return;
- new THREE.FBXLoader().load('personagem.fbx',o=>{
+ const onModel=o=>{
   o.traverse(n=>{if(n.isBone){const k=n.name.replace(/^mixamorig:?/,'');LB[k]=n;}
    if(n.isMesh){n.castShadow=true;n.receiveShadow=true;n.frustumCulled=false;const ms=[].concat(n.material).map(m=>{const s=new THREE.MeshStandardMaterial({map:m.map||null,color:m.map?0xffffff:m.color,roughness:.62,metalness:0,skinning:true});if(s.map)s.map.encoding=THREE.sRGBEncoding;return s;});n.material=ms.length>1?ms:ms[0];}});
   o.updateMatrixWorld(true);const rootInv=o.getWorldQuaternion(new THREE.Quaternion()).invert();
   for(const k in LB){const b=LB[k];LBIND[k]={l:b.quaternion.clone(),w:rootInv.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())),p:b.position.clone()};}
   const box=new THREE.Box3().setFromObject(o);const s=1.72/(box.max.y-box.min.y);o.scale.setScalar(s);o.userData.s=s;
   LOLA=o;P.add(o);document.body.classList.add('lola');body.visible=false;legL.visible=false;legR.visible=false;headG.visible=false;
-  tpPhone.parent&&tpPhone.parent.remove(tpPhone);LB.RightHand.add(tpPhone);tpPhone.scale.setScalar(1/s);tpPhone.position.set(-2,9,3.5);tpPhone.rotation.set(0,Math.PI/2,Math.PI/2);
- },undefined,e=>console.warn('personagem não carregou',e));}
+  tpPhone.parent&&tpPhone.parent.remove(tpPhone);LB.RightHand.add(tpPhone);tpPhone.scale.setScalar(1/s);tpPhone.position.set(.3,12.3,1.55);tpPhone.rotation.set(0,0,-Math.PI/2+.245);
+ };const L=new THREE.FBXLoader();
+ if(window.PERSONAGEM_B64){try{const bin=atob(window.PERSONAGEM_B64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);onModel(L.parse(u.buffer,''));}catch(e){console.warn('personagem não carregou',e);}window.PERSONAGEM_B64=null;}
+ else L.load('personagem.fbx',onModel,undefined,e=>console.warn('personagem não carregou',e));}
 // rotation about a character-space axis, applied on top of the bind pose
 function lrot(k,list){const b=LB[k],B=LBIND[k];if(!b)return;_qa.identity();for(const [a,ang] of list){if(!ang)continue;_qb.setFromAxisAngle(AX[a],ang);_qa.premultiply(_qb);}
  b.quaternion.copy(B.l).multiply(_qb.copy(B.w).invert().multiply(_qa).multiply(B.w));}
@@ -33,7 +35,7 @@ function lolaPose(moving,run,t,over){if(!LOLA)return;const ph=walkPh,amp=moving?
  else{lrot('RightArm',[['z',1.25],['x',-aSw]]);lrot('RightForeArm',[['y',.25+(run?.9:0)+Math.max(0,s)*.25*amp]]);lrot('RightHand',[]);}
  lrot('LeftHand',[]);
  // relaxed fingers
- for(const sd of ['Left','Right'])for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++)lrot(sd+'Hand'+f+i,[['z',(sd==='Left'?-1:1)*(over&&sd==='Right'&&over.grip?1.0:.28)]]);
+ for(const sd of ['Left','Right'])for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++)lrot(sd+'Hand'+f+i,[['z',(sd==='Left'?-1:1)*(over&&sd==='Right'&&over.grip?(f==='Pinky'?[.05,.1,.3]:[.05,.15,1.25])[i-1]:.28)]]);
  // hips bob
  const H=LB.Hips;if(H)H.position.y=LBIND.Hips.p.y+(moving?(Math.abs(c)*(run?4:2.5)-2):breathe*20);}
 lolaLoad();

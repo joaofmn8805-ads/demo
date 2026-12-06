@@ -1124,7 +1124,7 @@ function fpTick(dt){if(!fpA)return;const a=fpA,s=a.cur;a.t+=dt;const k=Math.min(
 const tpPhone=makePhone();tpPhone.visible=false;armR.userData.hand.add(tpPhone);tpPhone.position.set(-.012,-.075,.03);tpPhone.rotation.set(Math.PI/2+.25,Math.PI,0);
 let tpA=null;// {dir:1 open/-1 close, t}
 const TP_POCKET={ax:.22,az:.2,el:-.35},TP_UP={ax:-.8,az:-.38,el:-2.25};
-let tpCamFrom=null,tpOver=null;const LR_REST={down:1.25,fwd:0,in:0,el:.25,wr:0,grip:0},LR_POCKET={down:1.42,fwd:.32,in:-.1,el:.55,wr:0,grip:.6},LR_UP={down:.7,fwd:-1.0,in:.55,el:2.15,wr:-.3,grip:1};
+let tpCamFrom=null,tpOver=null;const LR_REST={down:1.25,fwd:0,in:0,el:.25,wr:0,grip:0},LR_POCKET={down:1.42,fwd:.32,in:-.1,el:.55,wr:0,grip:.6},LR_UP={down:.8,fwd:-1.3,in:.45,el:1.5,wr:-.3,grip:1};
 const lrLerp=(a,b,k)=>{const o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o;};
 function tpEye(){P.updateMatrixWorld(true);const e=P.localToWorld(new THREE.Vector3(0,1.63,.09));const l=P.localToWorld(new THREE.Vector3(0,1.55,1));return {e,q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(e,l,new THREE.Vector3(0,1,0)))};}
 function tpSetPose(pose,k){armR.rotation.x=pose.ax;armR.rotation.z=pose.az;armR.userData.el.rotation.x=pose.el;armR.userData.hand.rotation.set(0,-.9*k,0);headG.rotation.x=.3*k;headG.rotation.y=0;}
@@ -1204,7 +1204,7 @@ function lolaLoad(){if(!window.THREE||!THREE.FBXLoader)return;
   for(const k in LB){const b=LB[k];LBIND[k]={l:b.quaternion.clone(),w:rootInv.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())),p:b.position.clone()};}
   const box=new THREE.Box3().setFromObject(o);const s=1.72/(box.max.y-box.min.y);o.scale.setScalar(s);o.userData.s=s;
   LOLA=o;P.add(o);document.body.classList.add('lola');body.visible=false;legL.visible=false;legR.visible=false;headG.visible=false;
-  tpPhone.parent&&tpPhone.parent.remove(tpPhone);LB.RightHand.add(tpPhone);tpPhone.scale.setScalar(1/s);tpPhone.position.set(-2,9,3.5);tpPhone.rotation.set(0,Math.PI/2,Math.PI/2);
+  tpPhone.parent&&tpPhone.parent.remove(tpPhone);LB.RightHand.add(tpPhone);tpPhone.scale.setScalar(1/s);tpPhone.position.set(.3,12.3,1.55);tpPhone.rotation.set(0,0,-Math.PI/2+.245);
  };const L=new THREE.FBXLoader();
  if(window.PERSONAGEM_B64){try{const bin=atob(window.PERSONAGEM_B64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);onModel(L.parse(u.buffer,''));}catch(e){console.warn('personagem não carregou',e);}window.PERSONAGEM_B64=null;}
  else L.load('personagem.fbx',onModel,undefined,e=>console.warn('personagem não carregou',e));}
@@ -1229,7 +1229,7 @@ function lolaPose(moving,run,t,over){if(!LOLA)return;const ph=walkPh,amp=moving?
  else{lrot('RightArm',[['z',1.25],['x',-aSw]]);lrot('RightForeArm',[['y',.25+(run?.9:0)+Math.max(0,s)*.25*amp]]);lrot('RightHand',[]);}
  lrot('LeftHand',[]);
  // relaxed fingers
- for(const sd of ['Left','Right'])for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++)lrot(sd+'Hand'+f+i,[['z',(sd==='Left'?-1:1)*(over&&sd==='Right'&&over.grip?1.0:.28)]]);
+ for(const sd of ['Left','Right'])for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++)lrot(sd+'Hand'+f+i,[['z',(sd==='Left'?-1:1)*(over&&sd==='Right'&&over.grip?(f==='Pinky'?[.05,.1,.3]:[.05,.15,1.25])[i-1]:.28)]]);
  // hips bob
  const H=LB.Hips;if(H)H.position.y=LBIND.Hips.p.y+(moving?(Math.abs(c)*(run?4:2.5)-2):breathe*20);}
 lolaLoad();
@@ -1571,7 +1571,7 @@ function restoreScene(){if(S.f.food)shelfTaken();if(!S.bk)S.bk=fresh().bk;if(!S.
 /* ================= loop ================= */
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt);R.render(scene,cam);}catch(e){console.error(e);}requestAnimationFrame(frame);}
-window.__dbg={get S(){return S},set S(v){S=v},ACT,restoreScene,cams:CAMS,setCam:k=>{camKey=k;applyCam();},setView:v=>{VIEW=v;ui();},clearMsg:()=>{queue=[];if(typing){clearInterval(typing.iv);typing=null;}$('#msg').hidden=true;},goTo,startCreate,get lookOut(){return lookOut},phoneOpen,phoneClose,get phase(){return S.phase},get tpA(){return tpA},P,tpPhone,fpRig,openBreaker,flipBreaker,get VIEW(){return VIEW},get cam(){return cam},salaIT};
+window.__dbg={get S(){return S},set S(v){S=v},ACT,restoreScene,cams:CAMS,setCam:k=>{camKey=k;applyCam();},setView:v=>{VIEW=v;ui();},clearMsg:()=>{queue=[];if(typing){clearInterval(typing.iv);typing=null;}$('#msg').hidden=true;},goTo,startCreate,get lookOut(){return lookOut},phoneOpen,phoneClose,get phase(){return S.phase},get tpA(){return tpA},P,tpPhone,fpRig,openBreaker,flipBreaker,get VIEW(){return VIEW},get cam(){return cam},salaIT,get scene(){return scene},R,get LB(){return LB}};
 function boot(data){if(data&&data.S&&data.S.phase==='play'){S=data.S;restoreScene();$('#start').hidden=true;ui();}window.claude?.hot?.snapshot?.(()=>({S}));requestAnimationFrame(frame);}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
