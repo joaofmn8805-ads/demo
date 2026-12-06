@@ -37,6 +37,7 @@ Demo jogável de **Sono Profundo**, um jogo 3D de sobrevivência com câmeras fi
 index.html        página inicial (com o pedido de doação)
 jogo/index.html   o jogo inteiro, num arquivo só (three.js r128)
 jogo/tex/         imagem usada no sonho do início
+jogo/personagem.js a personagem 3D (modelo do Mixamo embutido)
 src/              as partes do código em separado, para consulta
 ```
 

@@ -125,6 +125,7 @@ body.touch #prompt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 .at .v{min-width:58px;text-align:center;font-size:12px;color:var(--amber);letter-spacing:1px}
 .pts{color:#cfe6a8;text-transform:none;letter-spacing:0}
 .miss{margin:6px 0 0;color:var(--muted);font-size:13px;min-height:1.2em}
+body.lola #mCreate .look{display:none}
 #cOk{width:100%;margin-top:6px}#cOk:disabled{opacity:.45;cursor:default}
 /* full screens */
 .full{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px}
@@ -191,6 +192,11 @@ body.touch #prompt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 <div id="end" class="full" hidden><div class="inner" id="endIn"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/curves/NURBSUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/curves/NURBSCurve.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="personagem.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -944,7 +950,7 @@ function poseP(moving,dt){P.position.set(S.x,0,S.z);P.rotation.y=S.rot;if(moving
   legL.rotation.x=s;legR.rotation.x=-s;legL.userData.kn.rotation.x=moving?Math.max(0,-Math.sin(walkPh+.6))*.7:0;legR.userData.kn.rotation.x=moving?Math.max(0,Math.sin(walkPh+.6))*.7:0;
   legL.userData.ft.rotation.x=-legL.userData.kn.rotation.x*.3;legR.userData.ft.rotation.x=-legR.userData.kn.rotation.x*.3;
   armL.rotation.x=-s*.6;armR.rotation.x=s*.6;armL.rotation.z=-.08;armR.rotation.z=.08;armL.userData.el.rotation.x=-.18-Math.max(0,s)*.4;armR.userData.el.rotation.x=-.18-Math.max(0,-s)*.4;
-  const t=performance.now()/1000;const bob=moving?Math.abs(Math.cos(walkPh))*.018:Math.sin(t*1.6)*.003;body.position.y=bob;headG.position.y=bob;headG.rotation.y=moving?0:Math.sin(t*.35)*.12;body.rotation.y=moving?Math.sin(walkPh)*.05:0;}
+  const t=performance.now()/1000;const bob=moving?Math.abs(Math.cos(walkPh))*.018:Math.sin(t*1.6)*.003;body.position.y=bob;headG.position.y=bob;headG.rotation.y=moving?0:Math.sin(t*.35)*.12;body.rotation.y=moving?Math.sin(walkPh)*.05:0;lolaPose(moving,tpRun&&moving,t,tpOver);}
 
 
 /* ================= cameras (fixed, RE style) ================= */
@@ -1118,20 +1124,21 @@ function fpTick(dt){if(!fpA)return;const a=fpA,s=a.cur;a.t+=dt;const k=Math.min(
 const tpPhone=makePhone();tpPhone.visible=false;armR.userData.hand.add(tpPhone);tpPhone.position.set(-.012,-.075,.03);tpPhone.rotation.set(Math.PI/2+.25,Math.PI,0);
 let tpA=null;// {dir:1 open/-1 close, t}
 const TP_POCKET={ax:.22,az:.2,el:-.35},TP_UP={ax:-.8,az:-.38,el:-2.25};
-let tpCamFrom=null;
+let tpCamFrom=null,tpOver=null;const LR_REST={down:1.25,fwd:0,in:0,el:.25,wr:0,grip:0},LR_POCKET={down:1.42,fwd:.32,in:-.1,el:.55,wr:0,grip:.6},LR_UP={down:.7,fwd:-1.0,in:.55,el:2.15,wr:-.3,grip:1};
+const lrLerp=(a,b,k)=>{const o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o;};
 function tpEye(){P.updateMatrixWorld(true);const e=P.localToWorld(new THREE.Vector3(0,1.63,.09));const l=P.localToWorld(new THREE.Vector3(0,1.55,1));return {e,q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(e,l,new THREE.Vector3(0,1,0)))};}
 function tpSetPose(pose,k){armR.rotation.x=pose.ax;armR.rotation.z=pose.az;armR.userData.el.rotation.x=pose.el;armR.userData.hand.rotation.set(0,-.9*k,0);headG.rotation.x=.3*k;headG.rotation.y=0;}
-function tpPov(on){headG.visible=!on;armR.visible=!on;fpHolding=on;fpPhone.visible=on;fpRig.visible=on;if(on)tpPhone.visible=false;}
+function tpPov(on){if(LOLA)LOLA.visible=!on;else headG.visible=!on;armR.visible=!on;fpHolding=on;fpPhone.visible=on;fpRig.visible=on;if(on)tpPhone.visible=false;}
 function tpPhoneTick(dt){if(!tpA||tpA.hold)return;const a=tpA;a.t+=dt;const T1=.45,T2=1.1,T3=1.55;
  const t=a.dir>0?a.t:(T3-a.t);let pose,k=0,ck=0;
- if(t<T1){const e=ease(Math.max(0,t)/T1);pose={ax:.08+(TP_POCKET.ax-.08)*e,az:.08+(TP_POCKET.az-.08)*e,el:-.18+(TP_POCKET.el+.18)*e};tpPhone.visible=t>T1*.8;}
- else{k=ease(Math.min(1,(t-T1)/(T2-T1)));pose={ax:TP_POCKET.ax+(TP_UP.ax-TP_POCKET.ax)*k,az:TP_POCKET.az+(TP_UP.az-TP_POCKET.az)*k,el:TP_POCKET.el+(TP_UP.el-TP_POCKET.el)*k};tpPhone.visible=true;ck=ease(Math.max(0,Math.min(1,(t-T2+.15)/(T3-T2+.15))));}
+ if(t<T1){const e=ease(Math.max(0,t)/T1);pose={ax:.08+(TP_POCKET.ax-.08)*e,az:.08+(TP_POCKET.az-.08)*e,el:-.18+(TP_POCKET.el+.18)*e};tpOver={r:lrLerp(LR_REST,LR_POCKET,e),grip:0,head:0};tpPhone.visible=t>T1*.8;}
+ else{k=ease(Math.min(1,(t-T1)/(T2-T1)));pose={ax:TP_POCKET.ax+(TP_UP.ax-TP_POCKET.ax)*k,az:TP_POCKET.az+(TP_UP.az-TP_POCKET.az)*k,el:TP_POCKET.el+(TP_UP.el-TP_POCKET.el)*k};tpPhone.visible=true;tpOver={r:lrLerp(LR_POCKET,LR_UP,k),grip:1,head:.35*k};ck=ease(Math.max(0,Math.min(1,(t-T2+.15)/(T3-T2+.15))));}
  tpSetPose(pose,k);
  if(!tpCamFrom)tpCamFrom={p:cam.position.clone(),q:cam.quaternion.clone()};
  const E=tpEye();cam.position.copy(tpCamFrom.p).lerp(E.e,ck);cam.quaternion.copy(tpCamFrom.q).slerp(E.q,ck);
  tpPov(ck>.92);
- if(a.t>=T3){const d=a.dir,cb=a.onEnd;a.onEnd=null;if(d<0){tpA=null;tpPov(false);tpPhone.visible=false;tpCamFrom=null;headG.rotation.x=0;armR.userData.hand.rotation.set(0,0,0);camKey='';pickCam();S.phase='play';ui();}else{a.hold=true;}cb&&cb();}}
-function tpHold(){if(tpA&&tpA.hold){tpSetPose(TP_UP,1);const E=tpEye();cam.position.copy(E.e);cam.quaternion.copy(E.q);tpPov(true);}}
+ if(a.t>=T3){const d=a.dir,cb=a.onEnd;a.onEnd=null;if(d<0){tpA=null;tpOver=null;tpPov(false);tpPhone.visible=false;tpCamFrom=null;headG.rotation.x=0;armR.userData.hand.rotation.set(0,0,0);camKey='';pickCam();S.phase='play';ui();}else{a.hold=true;}cb&&cb();}}
+function tpHold(){if(tpA&&tpA.hold){tpSetPose(TP_UP,1);tpOver={r:LR_UP,grip:1,head:.35};const E=tpEye();cam.position.copy(E.e);cam.quaternion.copy(E.q);tpPov(true);}}
 
 // ---- the phone screen overlay follows the 3D screen
 function phoneRect(){const ph=fpPhone.visible?fpPhone:tpPhone;const scr=ph.userData.scr;scr.updateMatrixWorld(true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -1183,6 +1190,49 @@ function seqUnplug(cb){if(VIEW!=='fp'){tpReach(()=>{setDesk(false);cb();});retur
   {pose:'reach',at:[1.53,deskTopY+.03,.46],d:.25,curl:.8,end:()=>{deskPhone.visible=false;fpPhone.visible=true;drawScreen(S.charge>=1?'lock':'dead');sfx('pick');}},
   {look:[OUTLET.x,OUTLET.y-.1,OUTLET.z],pose:'holdLow',d:.5,end:()=>{cable.visible=false;wallPlug.visible=false;}},
   {pose:'hold',d:.5},{pose:'hold',d:.7},{pose:'holdLow',d:.3},{pose:'rest',d:.4,end:()=>{fpPhone.visible=false;drawScreen('off');}}],cb);}
+
+/* = lola = */
+/* ================= personagem do Mixamo (esqueleto real) ================= */
+// carregado do FBX; animado por código nos próprios ossos (andar, correr, parado, celular)
+let LOLA=null;const LB={};const LBIND={};const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_ax=new THREE.Vector3();
+const AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+function lolaLoad(){if(!window.THREE||!THREE.FBXLoader)return;
+ const onModel=o=>{
+  o.traverse(n=>{if(n.isBone){const k=n.name.replace(/^mixamorig:?/,'');LB[k]=n;}
+   if(n.isMesh){n.castShadow=true;n.receiveShadow=true;n.frustumCulled=false;const ms=[].concat(n.material).map(m=>{const s=new THREE.MeshStandardMaterial({map:m.map||null,color:m.map?0xffffff:m.color,roughness:.62,metalness:0,skinning:true});if(s.map)s.map.encoding=THREE.sRGBEncoding;return s;});n.material=ms.length>1?ms:ms[0];}});
+  o.updateMatrixWorld(true);const rootInv=o.getWorldQuaternion(new THREE.Quaternion()).invert();
+  for(const k in LB){const b=LB[k];LBIND[k]={l:b.quaternion.clone(),w:rootInv.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())),p:b.position.clone()};}
+  const box=new THREE.Box3().setFromObject(o);const s=1.72/(box.max.y-box.min.y);o.scale.setScalar(s);o.userData.s=s;
+  LOLA=o;P.add(o);document.body.classList.add('lola');body.visible=false;legL.visible=false;legR.visible=false;headG.visible=false;
+  tpPhone.parent&&tpPhone.parent.remove(tpPhone);LB.RightHand.add(tpPhone);tpPhone.scale.setScalar(1/s);tpPhone.position.set(-2,9,3.5);tpPhone.rotation.set(0,Math.PI/2,Math.PI/2);
+ };const L=new THREE.FBXLoader();
+ if(window.PERSONAGEM_B64){try{const bin=atob(window.PERSONAGEM_B64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);onModel(L.parse(u.buffer,''));}catch(e){console.warn('personagem não carregou',e);}window.PERSONAGEM_B64=null;}
+ else L.load('personagem.fbx',onModel,undefined,e=>console.warn('personagem não carregou',e));}
+// rotation about a character-space axis, applied on top of the bind pose
+function lrot(k,list){const b=LB[k],B=LBIND[k];if(!b)return;_qa.identity();for(const [a,ang] of list){if(!ang)continue;_qb.setFromAxisAngle(AX[a],ang);_qa.premultiply(_qb);}
+ b.quaternion.copy(B.l).multiply(_qb.copy(B.w).invert().multiply(_qa).multiply(B.w));}
+function lolaPose(moving,run,t,over){if(!LOLA)return;const ph=walkPh,amp=moving?(run?1:.62):0;const s=Math.sin(ph),c=Math.cos(ph);
+ const breathe=Math.sin(t*1.7)*.02;
+ // legs: thigh swing, knee bends on the forward swing, foot follows
+ const kneeL=moving?Math.max(0,-Math.sin(ph+.7))*(run?1.4:.9):.04,kneeR=moving?Math.max(0,Math.sin(ph+.7))*(run?1.4:.9):.04;
+ lrot('LeftUpLeg',[['x',-s*.55*amp-(run?.15:0)]]);lrot('RightUpLeg',[['x',s*.55*amp-(run?.15:0)]]);
+ lrot('LeftLeg',[['x',kneeL]]);lrot('RightLeg',[['x',kneeR]]);
+ lrot('LeftFoot',[['x',-kneeL*.35+(moving?Math.max(0,s)*.2:0)]]);lrot('RightFoot',[['x',-kneeR*.35+(moving?Math.max(0,-s)*.2:0)]]);
+ // spine: slight counter twist, lean when running, breathing
+ lrot('Spine',[['y',s*.08*amp],['x',(run?.18:.03)+breathe]]);lrot('Spine1',[['x',breathe*.5]]);lrot('Neck',[['x',-(run?.12:.02)]]);
+ lrot('Head',[['y',moving?0:Math.sin(t*.35)*.18],['x',over&&over.head||0]]);
+ // arms down from the T-pose, swinging opposite to the legs, elbows a little bent
+ const aSw=s*.5*amp;
+ lrot('LeftShoulder',[]);lrot('RightShoulder',[]);
+ lrot('LeftArm',[['z',-1.25],['x',aSw]]);lrot('LeftForeArm',[['y',-(.25+(run?.9:0)+Math.max(0,-s)*.25*amp)]]);
+ if(over&&over.r){lrot('RightArm',[['z',over.r.down],['x',over.r.fwd],['y',over.r.in||0]]);lrot('RightForeArm',[['y',over.r.el]]);lrot('RightHand',[['x',over.r.wr||0]]);}
+ else{lrot('RightArm',[['z',1.25],['x',-aSw]]);lrot('RightForeArm',[['y',.25+(run?.9:0)+Math.max(0,s)*.25*amp]]);lrot('RightHand',[]);}
+ lrot('LeftHand',[]);
+ // relaxed fingers
+ for(const sd of ['Left','Right'])for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++)lrot(sd+'Hand'+f+i,[['z',(sd==='Left'?-1:1)*(over&&sd==='Right'&&over.grip?1.0:.28)]]);
+ // hips bob
+ const H=LB.Hips;if(H)H.position.y=LBIND.Hips.p.y+(moving?(Math.abs(c)*(run?4:2.5)-2):breathe*20);}
+lolaLoad();
 
 /* ================= movement + collision ================= */
 const PR=.19;
@@ -1373,12 +1423,12 @@ function renderCreate(){const seg=(key,opts)=>`<div class="seg" data-k="${key}">
   $('#cBody').innerHTML=`<div class="cf"><label for="cName">Nome</label><input id="cName" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(CH.name)}" placeholder="Como você se chama?"></div>
   <div class="cf"><span class="lb">Como o jogo te trata</span>${seg('g',[['m','Ele'],['f','Ela'],['n','Elu']])}</div>
   <div class="cf"><span class="lb">Idade</span><div class="fix">29 anos</div></div>
-  <div class="cf"><span class="lb">Pele</span>${sw('skin',SKINS)}</div>
-  <div class="cf"><span class="lb">Cabelo</span>${seg('hair',[['curto','Curto'],['raspado','Raspado'],['cacheado','Cacheado'],['longo','Longo'],['coque','Coque']])}</div>
-  <div class="cf"><span class="lb">Cor do cabelo</span>${sw('hairC',HAIRC)}</div>
-  <div class="cf"><span class="lb">Barba</span>${seg('beard',[['nenhuma','Nenhuma'],['curta','Curta'],['cheia','Cheia']])}</div>
-  <div class="cf"><span class="lb">Estrutura</span>${seg('build',[['P','P'],['M','M'],['G','G']])}</div>
-  <div class="cf"><span class="lb">Camiseta</span>${sw('shirt',SHIRTS)}</div>
+  <div class="cf look"><span class="lb">Pele</span>${sw('skin',SKINS)}</div>
+  <div class="cf look"><span class="lb">Cabelo</span>${seg('hair',[['curto','Curto'],['raspado','Raspado'],['cacheado','Cacheado'],['longo','Longo'],['coque','Coque']])}</div>
+  <div class="cf look"><span class="lb">Cor do cabelo</span>${sw('hairC',HAIRC)}</div>
+  <div class="cf look"><span class="lb">Barba</span>${seg('beard',[['nenhuma','Nenhuma'],['curta','Curta'],['cheia','Cheia']])}</div>
+  <div class="cf look"><span class="lb">Estrutura</span>${seg('build',[['P','P'],['M','M'],['G','G']])}</div>
+  <div class="cf look"><span class="lb">Camiseta</span>${sw('shirt',SHIRTS)}</div>
   <div class="cf"><span class="lb">Atributos · <span class="pts" id="cPts"></span></span><div id="cAt"></div></div>`;
   $('#cBody').querySelectorAll('.seg,.sw6').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.v;if(el.classList.contains('sw6'))v=+v;CH[el.dataset.k]=v;applyLook(CH);sfx('soft');el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));validate();});
   $('#cName').oninput=e=>{CH.name=e.target.value;validate();};
