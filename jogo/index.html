@@ -389,11 +389,11 @@ const ledM=new THREE.MeshBasicMaterial({color:0x2cff5a});const led=new THREE.Mes
 const ledLight=new THREE.PointLight(0x2cff5a,.12,.5,2);ledLight.position.set(1.65,deskTopY+.05,.26);scene.add(ledLight);
 const lampLight=new THREE.SpotLight(0xffc27a,0,7,1.25,.6,1.6);lampLight.position.set(1.33,deskTopY+.32,.28);lampLight.target.position.set(1.0,0,1.6);lampLight.castShadow=true;lampLight.shadow.mapSize.set(1024,1024);lampLight.shadow.bias=-.002;scene.add(lampLight,lampLight.target);
 const lampFill=new THREE.PointLight(0xffb066,0,7,1.6);lampFill.position.set(1.25,1.5,1.3);scene.add(lampFill);
-// outlet + charger on the north wall above the desk
-bx(.08,.12,.012,M({color:0xf2efe6,roughness:.5}),1.62,.92,.0);
+// tomada na parede leste, ao lado da mesa (dá para alcançar em pé)
+bx(.012,.12,.08,M({color:0xf2efe6,roughness:.5}),W-.012,1.04,.76);
 const phoneMesh=rbox(.075,.012,.15,.005,M({color:0x151515,roughness:.3,metalness:.4}),1.48,deskTopY,.38);phoneMesh.visible=false;
 const phoneScr=new THREE.Mesh(new THREE.PlaneGeometry(.06,.12),new THREE.MeshBasicMaterial({color:0x174d1a}));phoneScr.rotation.x=-Math.PI/2;phoneScr.position.set(1.5175,deskTopY+.0135,.455);phoneScr.visible=false;scene.add(phoneScr);
-const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.66,.95,.02),new THREE.Vector3(1.68,.8,.08),new THREE.Vector3(1.6,deskTopY+.005,.3),new THREE.Vector3(1.52,deskTopY+.006,.38)]),20,.004,6),M({color:0xeeeeee}));cable.visible=false;scene.add(cable);
+const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(W-.02,1.075,.8),new THREE.Vector3(W-.03,.9,.72),new THREE.Vector3(1.72,deskTopY+.005,.52),new THREE.Vector3(1.61,deskTopY+.006,.42)]),20,.004,6),M({color:0xeeeeee}));cable.visible=false;scene.add(cable);
 // chair beside the desk
 const chairG=new THREE.Group();chairG.position.set(1.13,0,.78);chairG.rotation.y=-.5;scene.add(chairG);
 const cm=M({color:0x9a6a70,roughness:.9});for(const [x,z] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.45,6),mBlack);l.position.set(x,.225,z);chairG.add(l);}
@@ -1262,9 +1262,9 @@ let VIEW='fp';
 const _eye=new THREE.Vector3(),_eyeS=new THREE.Vector3();let eyeInit=false;
 const _lieOff=new THREE.Vector3();
 function fpCam(moving){if(S.pitch==null)S.pitch=-.12;P.visible=!!PERSON;for(const o of [...winObjs,...doorObjs])o.visible=true;const cp=Math.cos(S.pitch);
-  if(PERSON&&!fpA){eyePos(_eye);const fx=Math.sin(S.rot),fz=Math.cos(S.rot);
+  if(PERSON){eyePos(_eye);const fx=Math.sin(S.rot),fz=Math.cos(S.rot);
     // câmera estável: em pé, a posição horizontal vem do jogador (não do balanço da animação); a altura é suavizada
-    if(!SEAT){const eh=PERSON.char.height*.935,fw=.1+.17*Math.max(0,-S.pitch-.3);_eye.set(S.x+fx*fw,eh+(moving?Math.sin(walkPh)*.012:0),S.z+fz*fw);}
+    if(!SEAT){const eh=PERSON.char.height*.935,fw=.1;_eye.set(S.x+fx*(fw+LEAN*.2),eh-LEAN*.1+(moving?Math.sin(walkPh)*.012:0),S.z+fz*(fw+LEAN*.2));}
     // deitado: a cabeça "levanta" um pouco do travesseiro para enxergar por cima do peito, até os pés
     if(SEAT&&SEAT.kind==='lie'&&SEAT.phase!=='rise')_eye.add(_lieOff.set(0,-.07,.15).applyQuaternion(P.quaternion));
     if(!eyeInit||_eye.distanceTo(_eyeS)>.6){_eyeS.copy(_eye);eyeInit=true;}
@@ -1359,9 +1359,9 @@ function makePhone(){const g=new THREE.Group();
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});g.userData.scr=scr;return g;}
 // on the desk, charging (replaces the old flat box)
 phoneMesh.visible=phoneScr.visible=false;
-const deskPhone=makePhone();deskPhone.rotation.set(-Math.PI/2,0,Math.PI+.08);deskPhone.position.set(1.515,deskTopY+PHD/2+.0005,.452);deskPhone.visible=false;roomScene.add(deskPhone);
+const deskPhone=makePhone();deskPhone.rotation.set(-Math.PI/2,0,Math.PI+.08);deskPhone.position.set(1.6,deskTopY+PHD/2+.0005,.49);deskPhone.visible=false;roomScene.add(deskPhone);
 const wallPlugM=M({color:0xf2f0ea,roughness:.45});
-const wallPlug=new THREE.Group();{const b=new THREE.Mesh(rboxGeo(.042,.046,.026,.006),wallPlugM);wallPlug.add(b);}wallPlug.position.set(1.66,.975,.022);wallPlug.visible=false;roomScene.add(wallPlug);
+const wallPlug=new THREE.Group();{const b=new THREE.Mesh(rboxGeo(.042,.046,.026,.006),wallPlugM);wallPlug.add(b);}wallPlug.position.set(W-.022,1.1,.8);wallPlug.rotation.y=Math.PI/2;wallPlug.visible=false;roomScene.add(wallPlug);
 function setDesk(on){deskPhone.visible=cable.visible=wallPlug.visible=on;if(on)drawScreen('charge');}
 // the charger in hand (brick with prongs)
 function makePlug(){const g=new THREE.Group();const b=new THREE.Mesh(rboxGeo(.042,.026,.046,.006),wallPlugM);g.add(b);for(const x of [-.009,.009]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.018,8),mMetal);p.rotation.x=Math.PI/2;p.position.set(x,0,-.031);g.add(p);}
@@ -1400,9 +1400,9 @@ const _v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_m4=new THREE.Matrix4()
 function basisQ(F,N){const y=new THREE.Vector3(...F).normalize();let z=new THREE.Vector3(...N);z.sub(y.clone().multiplyScalar(z.dot(y))).normalize();const x=new THREE.Vector3().crossVectors(y,z);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));}
 const POSE={rest:{cam:[.3,-.62,-.3],F:[0,1,.2],N:[0,0,1],curl:.35},
  reach:{F:[-.25,.8,-1],N:[0,-1,.6],curl:.25},pinch:{F:[-.2,.7,-1],N:[-.9,-.4,0],curl:.55,pinch:.9},
- hold:{cam:[.015,-.042,-.24],F:[-1,.25,0],N:[0,.12,1],curl:.32},holdLow:{cam:[.07,-.2,-.31],F:[-1,.4,.2],N:[0,-.25,1],curl:.32},
+ hold:{cam:[.022,-.06,-.255],F:[-1,.32,.05],N:[.08,.3,1],curl:.32},holdLow:{cam:[.12,-.3,-.34],F:[-1,.55,.25],N:[.1,-.1,1],curl:.32},
  plug:{F:[-.1,.55,-1],N:[-1,0,0],curl:.75,pinch:.5}};
-let fpA=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let fpA=null,LEAN=0,LEANT=0;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const GRIP=new THREE.Vector3(0,.09,.016);
 function gripToWrist(at,qW){return at.clone().sub(GRIP.clone().applyQuaternion(qW));}
 function fpPlay(steps,onEnd){S.phase='anim';ui();fpRig.visible=true;fpPhone.visible=fpPhone.visible||false;
@@ -1410,12 +1410,24 @@ function fpPlay(steps,onEnd){S.phase='anim';ui();fpRig.visible=true;fpPhone.visi
  fpA={steps,i:-1,t:0,onEnd};fpNext();}
 function fpNext(){const a=fpA;if(a.cur&&a.cur.end)a.cur.end();a.i++;if(a.i>=a.steps.length){fpRig.visible=false;fpA=null;S.phase='play';ui();a.onEnd&&a.onEnd();return;}
  const s=a.cur=a.steps[a.i];a.t=0;s.p0=fpHand.position.clone();s.q0=fpHand.quaternion.clone();s.c0=fpHand.userData.c||0;s.pi0=fpHand.userData.pi||0;s.r0=S.rot;s.pt0=S.pitch;
- if(s.look){const dx=s.look[0]-S.x,dy=s.look[1]-1.58,dz=s.look[2]-S.z;s.r1=Math.atan2(dx,dz);let d=s.r1-S.rot;d=Math.atan2(Math.sin(d),Math.cos(d));s.r1=S.rot+d;s.pt1=Math.atan2(dy,Math.hypot(dx,dz));}
+ // chega perto do que vai pegar (o braço do corpo tem alcance real, ~55 cm)
+ if(s.look&&PERSON&&a.i===0){const tx=s.look[0],tz=s.look[2];const free=(x,z)=>{for(let k=1;k<=12;k++){const t=k/12;if(blocked(S.x+(x-S.x)*t,S.z+(z-S.z)*t))return false;}return true;};
+   const d0=Math.hypot(tx-S.x,tz-S.z);let best=null,bd=d0;if(d0>.55)for(const r of [.45,.55,.65,.75,.85])for(let ang=0;ang<24;ang++){const x=tx+Math.sin(ang/24*Math.PI*2)*r,z=tz+Math.cos(ang/24*Math.PI*2)*r;const dd=Math.hypot(tx-x,tz-z)+Math.hypot(x-S.x,z-S.z)*.15;if(dd<bd&&free(x,z)){bd=dd;best=[x,z];}}
+   if(best){s.g0=[S.x,S.z];s.g1=best;}}
+ if(s.look){const ox=s.g1?s.g1[0]:S.x,oz=s.g1?s.g1[1]:S.z;const dx=s.look[0]-ox,dy=s.look[1]-1.58,dz=s.look[2]-oz;s.r1=Math.atan2(dx,dz);let d=s.r1-S.rot;d=Math.atan2(Math.sin(d),Math.cos(d));s.r1=S.rot+d;s.pt1=Math.atan2(dy,Math.hypot(dx,dz));}
+ if(!(s.at&&(s.pose==='reach'||s.pose==='pinch'||s.pose==='plug')))LEANT=0;
  if(s.on)s.on();}
 function fpTick(dt){if(!fpA)return;const a=fpA,s=a.cur;a.t+=dt;const k=Math.min(1,a.t/s.d),e=ease(k);
+ if(s.g1){S.x=s.g0[0]+(s.g1[0]-s.g0[0])*e;S.z=s.g0[1]+(s.g1[1]-s.g0[1])*e;}
  if(s.look){S.rot=s.r0+(s.r1-s.r0)*e;S.pitch=s.pt0+(s.pt1-s.pt0)*e;fpCam(false);}
  const P0=POSE[s.pose]||{};const F=s.F||P0.F,N=s.N||P0.N;
- if(F){const qT=cam.quaternion.clone().multiply(basisQ(F,N));fpHand.quaternion.copy(s.q0).slerp(qT,e);}
+ if(F){let qT;const nat=PERSON&&s.at&&!s.F&&(s.pose==='reach'||s.pose==='pinch'||s.pose==='plug');
+   if(nat){// mão segue a direção do braço (ombro -> alvo): dedos para frente, palma para baixo (pegar) ou de lado (encaixar o plugue)
+     if(!s.qN){LB.RightArm.updateWorldMatrix(true,false);const sh=LB.RightArm.getWorldPosition(new THREE.Vector3());const d=new THREE.Vector3(...s.at).sub(sh).normalize();
+       LEANT=Math.max(0,Math.min(1,(new THREE.Vector3(...s.at).distanceTo(sh)-.45)/.35));d.y=Math.max(d.y,-.55);d.normalize();const up=new THREE.Vector3(0,1,0);const n=s.pose==='plug'?new THREE.Vector3().crossVectors(d,up).normalize().lerp(up,.35):up.clone().lerp(new THREE.Vector3().crossVectors(d,up).normalize(),.3);
+       const fdir=s.pose==='plug'?d:d.clone().lerp(new THREE.Vector3(0,-1,0),.35).normalize();s.qN=basisQ(fdir.toArray(),n.toArray());}
+     qT=s.qN;}else qT=cam.quaternion.clone().multiply(basisQ(F,N));
+   fpHand.quaternion.copy(s.q0).slerp(qT,e);}
  const at=s.at?new THREE.Vector3(...s.at):(s.cam||P0.cam)?cam.localToWorld(new THREE.Vector3(...(s.cam||P0.cam))):null;
  if(at){const target=gripToWrist(at,fpHand.quaternion);fpHand.position.copy(s.p0).lerp(target,e);}
  const c=s.curl??P0.curl??s.c0,pi=s.pinch??P0.pinch??0;const cc=s.c0+(c-s.c0)*e,pp=s.pi0+(pi-s.pi0)*e;fpHand.userData.curl(cc,pp);fpHand.userData.c=cc;fpHand.userData.pi=pp;
@@ -1464,7 +1476,7 @@ let phoneBusy=false;
 function phoneOpen(){if(phoneBusy)return;phoneBusy=true;sfx('soft');drawScreen(S.charge<1?'dead':'lock');
  const done=()=>{phoneBusy=false;if(S.charge<1){say('Aperto o botão de ligar. A tela não acende.','Sem bateria. Preciso carregar.');onDone=()=>phoneClose(true);return;}
    drawScreen('on');ptab='inicio';$('#mPhone').hidden=false;renderPhone();placePhoneUI();};
- if(VIEW==='fp'){fpPhone.visible=true;fpPlay([{pose:'holdLow',d:.45,cam:[.2,-.42,-.32]},{pose:'hold',d:.55}],()=>{S.phase='play';fpRig.visible=true;fpHolding=true;done();});}
+ if(VIEW==='fp'){fpPhone.visible=true;fpPlay([{pose:'holdLow',d:.5,cam:[.2,-.45,-.3]},{pose:'hold',d:.55}],()=>{S.phase='play';fpRig.visible=true;fpHolding=true;done();});}
  else{S.phase='anim';ui();tpCamFrom=null;tpA={dir:1,t:0,onEnd:()=>{S.phase='play';done();}};}}
 let fpHolding=false;
 function phoneClose(silent){if(phoneBusy)return;$('#mPhone').hidden=true;phoneBusy=true;drawScreen('off');
@@ -1488,19 +1500,19 @@ function seqBag(cb){if(VIEW!=='fp'){tpReach(cb);return;}const b=BAGP();
   {pose:'hold',d:.8},
   {pose:'hold',d:.7,on:()=>{sfx('click');}},
   {pose:'holdLow',d:.35},{pose:'rest',d:.4,end:()=>{fpPhone.visible=false;}}],cb);}
-const OUTLET=new THREE.Vector3(1.66,.975,.02);
+const OUTLET=new THREE.Vector3(W-.02,1.1,.8);
 function seqPlug(cb){if(VIEW!=='fp'){tpReach(()=>{setDesk(true);cb();});return;}const o=OUTLET;
- fpPlay([{look:[o.x-.05,o.y-.12,o.z],pose:'rest',d:.5,on:()=>{fpPlug.visible=true;}},
-  {pose:'plug',at:[o.x,o.y,o.z+.16],d:.65},
-  {pose:'plug',at:[o.x,o.y,o.z+.05],d:.35,end:()=>{fpPlug.visible=false;wallPlug.visible=true;cable.visible=true;sfx('click');}},
+ fpPlay([{look:[o.x,o.y-.12,o.z],pose:'rest',d:.5,on:()=>{fpPlug.visible=true;}},
+  {pose:'plug',at:[o.x-.16,o.y,o.z],d:.65},
+  {pose:'plug',at:[o.x-.05,o.y,o.z],d:.35,end:()=>{fpPlug.visible=false;wallPlug.visible=true;cable.visible=true;sfx('click');}},
   {pose:'rest',d:.45,on:()=>{}},
-  {pose:'reach',at:[1.53,deskTopY+.16,.47],d:.6,curl:.8,on:()=>{fpPhone.visible=true;drawScreen('off');}},
-  {look:[1.52,deskTopY,.45],pose:'reach',at:[1.53,deskTopY+.03,.46],d:.4,curl:.8,end:()=>{fpPhone.visible=false;deskPhone.visible=true;drawScreen('charge');sfx('soft');}},
+  {pose:'reach',at:[1.61,deskTopY+.16,.5],d:.6,curl:.8,on:()=>{fpPhone.visible=true;drawScreen('off');}},
+  {look:[1.6,deskTopY,.49],pose:'reach',at:[1.61,deskTopY+.03,.5],d:.4,curl:.8,end:()=>{fpPhone.visible=false;deskPhone.visible=true;drawScreen('charge');sfx('soft');}},
   {pose:'rest',d:.5,curl:.3}],cb);}
 function seqUnplug(cb){if(VIEW!=='fp'){tpReach(()=>{setDesk(false);cb();});return;}
- fpPlay([{look:[1.52,deskTopY,.45],pose:'rest',d:.45},
-  {pose:'reach',at:[1.53,deskTopY+.035,.46],d:.6,curl:.15},
-  {pose:'reach',at:[1.53,deskTopY+.03,.46],d:.25,curl:.8,end:()=>{deskPhone.visible=false;fpPhone.visible=true;drawScreen(S.charge>=1?'lock':'dead');sfx('pick');}},
+ fpPlay([{look:[1.6,deskTopY,.49],pose:'rest',d:.45},
+  {pose:'reach',at:[1.61,deskTopY+.035,.5],d:.6,curl:.15},
+  {pose:'reach',at:[1.61,deskTopY+.03,.5],d:.25,curl:.8,end:()=>{deskPhone.visible=false;fpPhone.visible=true;drawScreen(S.charge>=1?'lock':'dead');sfx('pick');}},
   {look:[OUTLET.x,OUTLET.y-.1,OUTLET.z],pose:'holdLow',d:.5,end:()=>{cable.visible=false;wallPlug.visible=false;}},
   {pose:'hold',d:.5},{pose:'hold',d:.7},{pose:'holdLow',d:.3},{pose:'rest',d:.4,end:()=>{fpPhone.visible=false;drawScreen('off');}}],cb);}
 
@@ -1654,6 +1666,8 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
     const still=VIEW==='fp'&&clip==='parado';const L=ANIM.play(clip,{fade:moving?.22:.35,lockXZ:still});if(L){L.speed=still?.45:sp;if(clip==='parado')L.lockXZ=still;}}
   ANIM.update(dt);
   // ombros relaxados (a captura deixa os ombros um pouco encolhidos)
+  // inclina o tronco para alcançar coisas longe (tomada no fundo da mesa, mochila no gancho)
+  LEAN+=((fpA?LEANT:0)-LEAN)*Math.min(1,dt*4);if(LEAN>.01&&!SEAT){ANIM.addWorld('Spine1',_hv.set(1,0,0),LEAN*.36);ANIM.addWorld('Spine2',_hv.set(1,0,0),LEAN*.26);ANIM.addWorld('Neck',_hv.set(1,0,0),-LEAN*.2);}
   if(!SEAT||SEAT.kind!=='lie'){P.updateMatrixWorld(true);ANIM.addWorld('LeftShoulder',_hv.set(0,0,1),-SHDROP);ANIM.addWorld('RightShoulder',_hv.set(0,0,1),SHDROP);}
   if(!SEAT&&moving&&ANIM.tameArms)ANIM.tameArms(moveSpd>1.7?.3:.4);
   // cabeça olhando o celular
@@ -1676,8 +1690,8 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
   LB.Head.scale.setScalar(povHead?.001:1);
   bodyFP(VIEW==='fp');
 }
-// primeira pessoa: o corpo inteiro aparece, menos cabeça e pescoço (a câmera fica dentro da cabeça)
-let FPARM=null;const FPTORSO=new Set();var SHDROP=.24;
+// primeira pessoa: aparecem braços, quadril, pernas e pés; peito, ombros, pescoço e cabeça ficam de fora (nada de "peitão" na frente da câmera)
+let FPARM=null,FPHIPS=-1;const FPLIEX=new Set();const FPTORSO=new Set();var SHDROP=.24;
 // A troca é feita na hora de desenhar: na câmera do jogador some o resto do corpo, mas a sombra e o reflexo usam o corpo inteiro.
 let FPON=false;
 // em 1ª pessoa, o que fica a menos de ~20 cm da câmera (peito, ombros vistos de dentro) é recortado com borda redonda, sem serrilhado
@@ -1685,23 +1699,25 @@ const FPU={on:{value:0},c:{value:new THREE.Vector3()},r:{value:.2}};
 function fpClipMat(m){if(!m||m.userData.fpClip)return;m.userData.fpClip=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
   m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.uniforms.fpOn=FPU.on;sh.uniforms.fpC=FPU.c;sh.uniforms.fpR=FPU.r;
     sh.vertexShader='varying vec3 vFpW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFpW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader='uniform float fpOn;uniform vec3 fpC;uniform float fpR;varying vec3 vFpW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(fpOn>.5&&distance(vFpW,fpC)<fpR)discard;');};
+    sh.fragmentShader='uniform float fpOn;uniform vec3 fpC;uniform float fpR;varying vec3 vFpW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(fpOn>.5&&distance(vFpW,fpC)<fpR)discard;').replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(fpOn>.5&&!gl_FrontFacing)gl_FragColor.rgb=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1./2.2))*.62;');};
   m.customProgramCacheKey=()=>(pk?pk():'')+'|fp|'+(prev?prev.toString().length+prev.toString().slice(0,200):'');m.needsUpdate=true;}
-function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(!/^(Neck|Head)$/.test(b.n))FPARM.add(i);if(/^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.n))FPTORSO.add(i);});}
+function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(!/^(Neck|Head|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.n))FPARM.add(i);if(b.n==='Hips')FPHIPS=i;if(/^(Hips|LeftUpLeg|RightUpLeg)$/.test(b.n))FPLIEX.add(i);if(/^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.n))FPTORSO.add(i);});}
   PERSON.root.traverse(o=>{if(!o.isMesh||o.userData.fpHook)return;o.userData.fpHook=1;const g=o.geometry;const skinned=!!(g.attributes.skinIndex&&g.index);
     if(o.userData.fpVis!=null){o.visible=o.userData.fpVis;}
-    if(skinned){const u=g.userData;u.fullIdx=g.index;const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=g.index.array,ps=g.attributes.position;const dom=new Uint8Array(si.count);
+    if(skinned){const u=g.userData;u.fullIdx=g.index;const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=g.index.array,ps=g.attributes.position;const dom=new Uint8Array(si.count);const isTop=o.userData.part==='top';
       // altura de corte (pose de ligação): um pouco acima do peito, abaixo da base do pescoço — some o que ficaria colado na câmera
       let cutY=Infinity;if(o.skeleton){const bi=n=>o.skeleton.bones.findIndex(b=>b.name===n||b.name.endsWith(n));const yOf=i=>i<0?null:new THREE.Matrix4().copy(o.skeleton.boneInverses[i]).invert().elements[13];const ys=yOf(bi('Spine2')),yn=yOf(bi('Neck'));if(ys!=null&&yn!=null)cutY=ys+(yn-ys)*.45;}
-      for(let v=0;v<si.count;v++){let bw=-1,bi=0,hw=0;for(let k=0;k<4;k++){const w=sw.array[v*4+k],b=si.array[v*4+k];if(w>bw){bw=w;bi=b;}if(!FPARM.has(b))hw+=w;}dom[v]=FPARM.has(bi)&&hw<.05?1:0;}
-      const keep=[];for(let t=0;t<I.length;t+=3)if(dom[I[t]]&&dom[I[t+1]]&&dom[I[t+2]])keep.push(I[t],I[t+1],I[t+2]);u.fpIdx=new THREE.BufferAttribute(si.count>65535?new Uint32Array(keep):new Uint16Array(keep),1);}
+      for(let v=0;v<si.count;v++){let bw=-1,bi=0,hw=0;for(let k=0;k<4;k++){const w=sw.array[v*4+k],b=si.array[v*4+k];if(w>bw){bw=w;bi=b;}if(!FPARM.has(b))hw+=w;}dom[v]=FPARM.has(bi)&&hw<.05&&bi!==FPHIPS?1:0;}
+      const keep=[];for(let t=0;t<I.length;t+=3)if(dom[I[t]]&&dom[I[t+1]]&&dom[I[t+2]])keep.push(I[t],I[t+1],I[t+2]);u.fpIdx=new THREE.BufferAttribute(si.count>65535?new Uint32Array(keep):new Uint16Array(keep),1);
+      const keepL=[];const okL=v=>{let bw=-1,bi=0;for(let k=0;k<4;k++){const w=sw.array[v*4+k];if(w>bw){bw=w;bi=si.array[v*4+k];}}return !FPLIEX.has(bi);};
+      for(let t=0;t<keep.length;t+=3)if(okL(keep[t])&&okL(keep[t+1])&&okL(keep[t+2]))keepL.push(keep[t],keep[t+1],keep[t+2]);u.fpIdxLie=new THREE.BufferAttribute(si.count>65535?new Uint32Array(keepL):new Uint16Array(keepL),1);}
     if(skinned)(Array.isArray(o.material)?o.material:[o.material]).forEach(fpClipMat);
     const ob=o.onBeforeRender,oa=o.onAfterRender;
     o.onBeforeRender=function(r,sc,c,geo,mat,grp){const fp=FPON&&c===cam;FPU.on.value=fp?1:0;if(fp){FPU.c.value.copy(cam.position);FPU.r.value=!SEAT?.2:SEAT.kind==='lie'?.24:.22;}
-      if(skinned){const u=this.geometry.userData;if(u.fpIdx&&this.geometry.index===u.fullIdx||this.geometry.index===u.fpIdx)this.geometry.setIndex(fp?u.fpIdx:u.fullIdx);}
+      if(skinned){const u=this.geometry.userData;if(u.fpIdx&&(this.geometry.index===u.fullIdx||this.geometry.index===u.fpIdx||this.geometry.index===u.fpIdxLie))this.geometry.setIndex(fp?(SEAT&&SEAT.kind==='lie'?u.fpIdxLie:u.fpIdx):u.fullIdx);}
       else if(c===cam||c&&c.isPerspectiveCamera&&!c.isShadow){const m=this.material;if(m&&!Array.isArray(m)){if(m.userData.dw==null)m.userData.dw=m.depthWrite;m.colorWrite=!fp;m.depthWrite=fp?false:m.userData.dw;}}
       if(ob)ob.call(this,r,sc,c,geo,mat,grp);};
-    o.onAfterRender=function(r,sc,c,geo,mat,grp){if(skinned){const u=this.geometry.userData;if(this.geometry.index===u.fpIdx)this.geometry.setIndex(u.fullIdx);}if(oa)oa.call(this,r,sc,c,geo,mat,grp);};});}
+    o.onAfterRender=function(r,sc,c,geo,mat,grp){if(skinned){const u=this.geometry.userData;if(this.geometry.index===u.fpIdx||this.geometry.index===u.fpIdxLie)this.geometry.setIndex(u.fullIdx);}if(oa)oa.call(this,r,sc,c,geo,mat,grp);};});}
 function eyePos(out){if(!PERSON)return out.set(S.x,1.58,S.z);LB.Head.updateWorldMatrix(true,false);const hi=PERSON.heads[HUM._D().bones.findIndex(b=>b.n==='Head')];
   return out.set(0,.075,.105).applyQuaternion(LB.Head.getWorldQuaternion(_hq)).add(LB.Head.getWorldPosition(_hv));}
 
@@ -1757,8 +1773,8 @@ const roomIT=[
  {id:'luminaria',n:'Luminária',p:[1.6,.9,.2],r:1.0},
  {id:'diario',n:'Caderno',p:[1.07,.8,.32],r:.95},
  {id:'laptop',n:'Notebook',p:[1.34,.8,.24],r:.9},
- {id:'celmesa',n:'Celular',p:[1.515,.77,.45],r:1.0,on:()=>S.plugged},
- {id:'tomada',n:'Tomada',p:[1.66,.95,.05],r:1.0},
+ {id:'celmesa',n:'Celular',p:[1.6,.77,.49],r:1.0,on:()=>S.plugged},
+ {id:'tomada',n:'Tomada',p:[W-.04,1.08,.8],r:1.0},
  {id:'janela',n:'Janela',p:[.95,1.6,.0],r:1.25},
  {id:'cama',n:'Cama',p:[.6,.5,1.2],r:.9},
  {id:'cadeira',n:'Cadeira',p:[1.13,.5,.82],r:.75},
@@ -1848,7 +1864,7 @@ const ACT={
  interruptor(){sfx('click');setTimeout(()=>sfx('click'),220);if(!S.f.switch){S.f.switch=1;say('Clique. Nada. Clique, clique.','A lâmpada do teto não acende. Queimou?');}else say('A lâmpada do teto continua apagada.');},
  mochila(){if(!S.f.bag){seqBag(()=>{S.f.bag=1;setTimeout(ui,0);toast('Mochila nas costas: botão Mochila (ou tecla I)');S.items.celular=1;S.items.carregador=1;note('Na mochila: o celular velho e o carregador. Agora ela vai nas minhas costas.');say('Minha mochila, pendurada no gancho. Ainda tem espaço para muita coisa, mas lá dentro só tem duas.','Meu celular velho. E o carregador.','Aperto o botão de ligar. Nada. <em>Tá descarregado.</em>');toast('Pegou: celular e carregador');});}else say('A mochila está vazia agora. Tem espaço para o que eu encontrar.');},
  tomada(){if(S.plugged){seqUnplug(()=>{const c=Math.floor(S.charge);S.plugged=false;S.items.celular=1;sfx('pick');toast('Pegou: celular ('+c+'%)');say(`Desconecto o celular. ${c}% de bateria.`+(c<10?' Quase nada. Melhor deixar carregando mais um pouco.':''));if(!S.f.phoneDate&&c>=1)say('Ele liga. Preciso ver isso direito.');});return;}
-  if(!has('celular')){say('Uma tomada na parede, acima da mesa. Será que ainda tem energia?');return;}
+  if(!has('celular')){say('Uma tomada na parede, ao lado da mesa. Será que ainda tem energia?');return;}
   seqPlug(()=>{if(!S.f.pluggedOnce){S.f.pluggedOnce=1;}S.plugged=true;delete S.items.celular;sfx('click');say('Ligo o carregador na tomada. A tela acende fraquinha: um raio verde.','Pelo menos esta tomada tem energia. <em>Vou deixar carregando.</em>');note('O celular está carregando na tomada da mesa.');});},
  comida(){if(!S.f.food){S.f.food=1;shelfTaken();S.items.latas=3;S.items.agua=2;note('A comida está podre. Mas há latas e água estocadas, guardadas por mim.');sfx('pick');say('A prateleira de metal. Um pacote de pão virou uma massa verde e preta.','<em>Tá estragado.</em> Faz tempo. Muito tempo.','Mas tem outras coisas aqui. Três latas, feijão e sardinha. Duas garrafas de água, lacradas.','Fui eu que guardei isso. Eu estava estocando comida. Por quê?');toast('Pegou: 3 latas, 2 garrafas de água');}else say('A prateleira. Só sobrou o pão podre e uma panela vazia.');},
  estante(){openShelf();},
