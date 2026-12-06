@@ -12,7 +12,7 @@ function battIcon(g,x,y,pct){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;
 function drawScreen(mode){scrMode=mode;const g=scrCv.getContext('2d'),w=330,h=700;g.fillStyle='#000';g.fillRect(0,0,w,h);const pct=Math.floor(S.charge);
  if(mode==='charge'){g.textAlign='center';g.fillStyle='rgba(255,255,255,.75)';g.font='600 52px system-ui,sans-serif';g.fillText(pct+'%',w/2,h*.6);
    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=4;rrect(g,w/2-50,h*.33,100,46,8);g.stroke();g.fillStyle=pct<15?'#c33':'#3ab45a';g.fillRect(w/2-45,h*.33+5,90*pct/100,36);g.fillRect(w/2+52,h*.33+14,6,18);}
- else if(mode==='lock'||mode==='on'){g.drawImage(wallCv,0,0);if(mode==='on'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);}
+ else if(mode==='lock'||mode==='on'){g.drawImage(wallCv,0,0);if(mode==='on'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);scrTex.needsUpdate=true;return;}
    g.fillStyle='#fff';g.font='500 17px system-ui,sans-serif';g.textAlign='left';g.fillText('Sem serviço',22,34);battIcon(g,w-56,21,pct);g.textAlign='right';g.font='500 15px system-ui,sans-serif';g.fillText(pct+'%',w-62,34);
    if(mode==='lock'){const c=clock();g.textAlign='center';g.font='300 92px system-ui,sans-serif';g.fillText(c.hm,w/2,190);g.font='500 19px system-ui,sans-serif';g.fillText(c.date.replace(' de 2041',''),w/2,100);
      g.fillStyle='rgba(255,255,255,.18)';rrect(g,18,260,w-36,74,16);g.fill();g.fillStyle='#fff';g.textAlign='left';g.font='600 16px system-ui,sans-serif';g.fillText('2.548 notificações',34,290);g.font='400 15px system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.75)';g.fillText('Mensagens, chamadas perdidas, alertas',34,315);
@@ -61,26 +61,29 @@ function makePlug(){const g=new THREE.Group();const b=new THREE.Mesh(rboxGeo(.04
 
 // ---- hand (origin at the wrist, fingers along +y, palm facing +z)
 function makeHand(mat,side){const g=new THREE.Group();const fingers=[];
- const palm=new THREE.Mesh(rboxGeo(.078,.088,.026,.011),mat);palm.position.set(0,.046,0);g.add(palm);
- const pad=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),mat);pad.scale.set(1,1.3,.6);pad.position.set(side*.022,.03,.008);g.add(pad);
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat);palm.scale.set(.041,.05,.0145);palm.position.set(0,.048,0);g.add(palm);const knuck=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.074,14),mat);knuck.rotation.z=Math.PI/2;knuck.scale.z=1.1;knuck.position.set(0,.086,-.001);g.add(knuck);const heel=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);heel.scale.set(.032,.022,.014);heel.position.set(0,.012,.002);g.add(heel);
+ const pad=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),mat);pad.scale.set(.75,1.1,.45);pad.position.set(side*.022,.03,.008);g.add(pad);
  const lens=[[.044,.028,.022],[.05,.031,.024],[.047,.029,.023],[.037,.023,.019]];
- for(let f=0;f<4;f++){const x=side*(-.029+f*.0195);let parent=new THREE.Group();parent.position.set(x,.088-(f===3?.008:0)-(f===0?.003:0),0);g.add(parent);const segs=[];
+ for(let f=0;f<4;f++){const x=side*(.029-f*.0195);let parent=new THREE.Group();parent.position.set(x,.088-(f===3?.008:0)-(f===0?.003:0),0);g.add(parent);const segs=[];
    for(let s=0;s<3;s++){const L=lens[f][s];const r=.0092-s*.0012-(f===3?.0012:0);const seg=new THREE.Group();if(s>0)seg.position.y=lens[f][s-1];parent.add(seg);
      const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.92,r,L,10),mat);m.position.y=L/2;seg.add(m);const k=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);seg.add(k);
      if(s===2){const tip=new THREE.Mesh(new THREE.SphereGeometry(r*.92,10,8),mat);tip.position.y=L;seg.add(tip);const nail=new THREE.Mesh(new THREE.PlaneGeometry(r*1.3,L*.55),M({color:0xe8c8b8,roughness:.3}));nail.position.set(0,L*.62,-r*.95);nail.rotation.y=Math.PI;seg.add(nail);}
      segs.push(seg);parent=seg;}
    fingers.push(segs);}
- const th=new THREE.Group();th.position.set(side*.036,.02,.006);th.rotation.set(.5,0,side*-.75);g.add(th);const tsegs=[];let tp=th;
+ const th=new THREE.Group();th.position.set(side*.036,.02,.006);th.rotation.set(.45,0,side*-.4);g.add(th);const tsegs=[];let tp=th;
  for(let s=0;s<2;s++){const L=s?.028:.036;const seg=new THREE.Group();if(s)seg.position.y=.036;tp.add(seg);const m=new THREE.Mesh(new THREE.CylinderGeometry(.0095,.011,L,10),mat);m.position.y=L/2;seg.add(m);const k=new THREE.Mesh(new THREE.SphereGeometry(.011,10,8),mat);seg.add(k);if(s){const tip=new THREE.Mesh(new THREE.SphereGeometry(.0095,10,8),mat);tip.position.y=L;seg.add(tip);}tsegs.push(seg);tp=seg;}
  // forearm going back from the wrist
- const fa=lathe([[.0,-.3],[.04,-.3],[.042,-.24],[.037,-.12],[.03,-.03],[.029,0],[0,.004]],mat,18);fa.scale.z=.78;g.add(fa);
- const watchless=new THREE.Mesh(new THREE.TorusGeometry(.031,.002,6,20),M({color:0x3a2a20,roughness:.9}));watchless.rotation.x=Math.PI/2;watchless.position.y=-.02;watchless.scale.y=.78;g.add(watchless);// elástico de cabelo velho no pulso
+ const fa=lathe([[.0,-.62],[.046,-.62],[.047,-.45],[.04,-.3],[.037,-.24],[.033,-.12],[.027,-.03],[.026,0],[0,.004]],mat,18);fa.scale.z=.78;g.add(fa);
+ const watchless=new THREE.Mesh(new THREE.TorusGeometry(.031,.002,6,20),M({color:0x3a2a20,roughness:.9}));watchless.rotation.x=Math.PI/2;watchless.position.y=-.02;watchless.scale.y=.78;// elástico de cabelo velho no pulso
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
- g.userData={fingers,thumb:tsegs,curl(c,pinch=0){fingers.forEach((sg,i)=>{const cc=i<2?Math.max(c,pinch*.5):c;sg[0].rotation.x=cc*1.2;sg[1].rotation.x=cc*1.45;sg[2].rotation.x=cc*.9;});tsegs[0].rotation.x=c*.4+pinch*.5;tsegs[1].rotation.x=c*.5+pinch*.4;}};
+ g.userData={fingers,thumb:tsegs,wrap(){const M2=[.85,1.0,1.0,.6],D=[.75,.8,.8,.8];fingers.forEach((sg,i)=>{sg[0].rotation.x=.04+i*.02;sg[1].rotation.x=M2[i];sg[2].rotation.x=D[i];});th.rotation.set(.55,0,side*-.38);tsegs[0].rotation.x=.12;tsegs[1].rotation.x=.18;},curl(c,pinch=0){th.rotation.set(.45,0,side*-.4);fingers.forEach((sg,i)=>{const cc=i<2?Math.max(c,pinch*.5):c;sg[0].rotation.x=cc*1.2;sg[1].rotation.x=cc*1.45;sg[2].rotation.x=cc*.9;});tsegs[0].rotation.x=c*.4+pinch*.5;tsegs[1].rotation.x=c*.5+pinch*.4;}};
  return g;}
+skin.map=ctex(256,256,(g,w,h)=>{g.fillStyle='#f4f0ee';g.fillRect(0,0,w,h);for(let k=0;k<90;k++)blot(g,rnd()*w,rnd()*h,6+rnd()*26,rnd()<.5?'rgba(190,90,80,.10)':'rgba(120,90,70,.10)');grit(g,w,h,5000,.06);},3,3);
+skin.bumpMap=btex(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let k=0;k<6000;k++){g.fillStyle=`rgba(0,0,0,${.15+rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,1,1);}for(let k=0;k<40;k++){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.7;g.beginPath();const y=rnd()*h,x=rnd()*w;g.moveTo(x,y);g.lineTo(x+20+rnd()*30,y+(rnd()-.5)*4);g.stroke();}},3,3);
+skin.bumpScale=.0005;skin.roughness=.52;skin.needsUpdate=true;
 const fpRig=new THREE.Group();fpRig.visible=false;
 const fpHand=makeHand(skin,1);fpRig.add(fpHand);
-const fpPhone=makePhone();fpPhone.position.set(-.004,.072,.024);fpPhone.rotation.set(0,0,.32);fpPhone.visible=false;fpHand.add(fpPhone);
+const fpPhone=makePhone();fpPhone.position.set(.004,.093,.0142);fpPhone.rotation.set(0,0,-Math.PI/2+.245);fpPhone.visible=false;fpHand.add(fpPhone);
 const fpPlug=makePlug();fpPlug.position.set(-.012,.115,.012);fpPlug.rotation.set(-Math.PI/2,0,0);fpPlug.visible=false;fpHand.add(fpPlug);
 roomScene.add(fpRig);
 
@@ -88,11 +91,11 @@ roomScene.add(fpRig);
 const _v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_m4=new THREE.Matrix4();
 function basisQ(F,N){const y=new THREE.Vector3(...F).normalize();let z=new THREE.Vector3(...N);z.sub(y.clone().multiplyScalar(z.dot(y))).normalize();const x=new THREE.Vector3().crossVectors(y,z);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));}
 const POSE={rest:{cam:[.3,-.62,-.3],F:[0,1,.2],N:[0,0,1],curl:.35},
- reach:{F:[-.15,.3,-1],N:[0,-1,.1],curl:.25},pinch:{F:[-.1,.15,-1],N:[-.9,-.4,0],curl:.55,pinch:.9},
- hold:{cam:[.012,-.06,-.27],F:[-.33,1,0],N:[0,.08,1],curl:.82},holdLow:{cam:[.06,-.2,-.33],F:[-.3,1,.25],N:[0,-.25,1],curl:.82},
- plug:{F:[0,.05,-1],N:[-1,0,0],curl:.75,pinch:.5}};
+ reach:{F:[-.25,.8,-1],N:[0,-1,.6],curl:.25},pinch:{F:[-.2,.7,-1],N:[-.9,-.4,0],curl:.55,pinch:.9},
+ hold:{cam:[.012,-.03,-.25],F:[-1,.25,0],N:[0,.06,1],curl:.32},holdLow:{cam:[.07,-.2,-.31],F:[-1,.4,.2],N:[0,-.25,1],curl:.32},
+ plug:{F:[-.1,.55,-1],N:[-1,0,0],curl:.75,pinch:.5}};
 let fpA=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-const GRIP=new THREE.Vector3(0,.075,.02);
+const GRIP=new THREE.Vector3(0,.09,.016);
 function gripToWrist(at,qW){return at.clone().sub(GRIP.clone().applyQuaternion(qW));}
 function fpPlay(steps,onEnd){S.phase='anim';ui();fpRig.visible=true;fpPhone.visible=fpPhone.visible||false;
  if(!fpA){const qW=cam.quaternion.clone().multiply(basisQ(POSE.rest.F,POSE.rest.N));fpHand.quaternion.copy(qW);fpHand.position.copy(gripToWrist(cam.localToWorld(new THREE.Vector3(...POSE.rest.cam)),qW));}
@@ -113,25 +116,25 @@ function fpTick(dt){if(!fpA)return;const a=fpA,s=a.cur;a.t+=dt;const k=Math.min(
 // ---- third-person: arm to the pocket, phone up to the face
 const tpPhone=makePhone();tpPhone.visible=false;armR.userData.hand.add(tpPhone);tpPhone.position.set(-.012,-.075,.03);tpPhone.rotation.set(Math.PI/2+.25,Math.PI,0);
 let tpA=null;// {dir:1 open/-1 close, t}
-const TP_POCKET={ax:.22,az:.2,el:-.35},TP_UP={ax:-.55,az:-.42,el:-2.05};
-let tpCamFrom=null;
-function tpPhoneTick(dt){if(!tpA)return;const a=tpA;a.t+=dt*(a.dir>0?1:1);const T1=.45,T2=1.15;let pose,camK=0;
- const t=a.dir>0?a.t:(T2-a.t);// closing plays backwards
- if(t<T1){const k=ease(Math.max(0,t)/T1);pose={ax:.08*(1-k)+TP_POCKET.ax*k,az:.08*(1-k)+TP_POCKET.az*k,el:-.18*(1-k)+TP_POCKET.el*k};tpPhone.visible=t>T1*.8;}
- else{const k=ease(Math.min(1,(t-T1)/(T2-T1)));pose={ax:TP_POCKET.ax+(TP_UP.ax-TP_POCKET.ax)*k,az:TP_POCKET.az+(TP_UP.az-TP_POCKET.az)*k,el:TP_POCKET.el+(TP_UP.el-TP_POCKET.el)*k};tpPhone.visible=true;camK=k;}
- armR.rotation.x=pose.ax;armR.rotation.z=pose.az;armR.userData.el.rotation.x=pose.el;armR.userData.hand.rotation.set(0,-.9*camK,0);headG.rotation.x=.32*camK;headG.rotation.y=0;
- // camera moves to over the shoulder
+const TP_POCKET={ax:.22,az:.2,el:-.35},TP_UP={ax:-.8,az:-.38,el:-2.25};
+let tpCamFrom=null,tpOver=null;const LR_REST={down:1.25,fwd:0,in:0,el:.25,wr:0,grip:0},LR_POCKET={down:1.42,fwd:.32,in:-.1,el:.55,wr:0,grip:.6},LR_UP={down:.7,fwd:-1.0,in:.55,el:2.15,wr:-.3,grip:1};
+const lrLerp=(a,b,k)=>{const o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o;};
+function tpEye(){P.updateMatrixWorld(true);const e=P.localToWorld(new THREE.Vector3(0,1.63,.09));const l=P.localToWorld(new THREE.Vector3(0,1.55,1));return {e,q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(e,l,new THREE.Vector3(0,1,0)))};}
+function tpSetPose(pose,k){armR.rotation.x=pose.ax;armR.rotation.z=pose.az;armR.userData.el.rotation.x=pose.el;armR.userData.hand.rotation.set(0,-.9*k,0);headG.rotation.x=.3*k;headG.rotation.y=0;}
+function tpPov(on){if(LOLA)LOLA.visible=!on;else headG.visible=!on;armR.visible=!on;fpHolding=on;fpPhone.visible=on;fpRig.visible=on;if(on)tpPhone.visible=false;}
+function tpPhoneTick(dt){if(!tpA||tpA.hold)return;const a=tpA;a.t+=dt;const T1=.45,T2=1.1,T3=1.55;
+ const t=a.dir>0?a.t:(T3-a.t);let pose,k=0,ck=0;
+ if(t<T1){const e=ease(Math.max(0,t)/T1);pose={ax:.08+(TP_POCKET.ax-.08)*e,az:.08+(TP_POCKET.az-.08)*e,el:-.18+(TP_POCKET.el+.18)*e};tpOver={r:lrLerp(LR_REST,LR_POCKET,e),grip:0,head:0};tpPhone.visible=t>T1*.8;}
+ else{k=ease(Math.min(1,(t-T1)/(T2-T1)));pose={ax:TP_POCKET.ax+(TP_UP.ax-TP_POCKET.ax)*k,az:TP_POCKET.az+(TP_UP.az-TP_POCKET.az)*k,el:TP_POCKET.el+(TP_UP.el-TP_POCKET.el)*k};tpPhone.visible=true;tpOver={r:lrLerp(LR_POCKET,LR_UP,k),grip:1,head:.35*k};ck=ease(Math.max(0,Math.min(1,(t-T2+.15)/(T3-T2+.15))));}
+ tpSetPose(pose,k);
  if(!tpCamFrom)tpCamFrom={p:cam.position.clone(),q:cam.quaternion.clone()};
- P.updateMatrixWorld(true);const ph=new THREE.Vector3();tpPhone.getWorldPosition(ph);
- const cp=P.localToWorld(new THREE.Vector3(.07,1.74,-.12));const lk=new THREE.Matrix4().lookAt(cp,ph,new THREE.Vector3(0,1,0));const cq=new THREE.Quaternion().setFromRotationMatrix(lk);
- cam.position.copy(tpCamFrom.p).lerp(cp,camK);cam.quaternion.copy(tpCamFrom.q).slerp(cq,camK);
- if(a.t>=T2){const d=a.dir;const cb=a.onEnd;if(d<0){tpA=null;tpPhone.visible=false;tpCamFrom=null;headG.rotation.x=0;armR.userData.hand.rotation.set(0,0,0);camKey='';S.phase='play';ui();}else{a.t=T2;a.hold=true;}cb&&cb();if(d>0)a.onEnd=null;}}
-function tpHold(){if(tpA&&tpA.hold){// keep the pose while the phone is open
-  armR.rotation.x=TP_UP.ax;armR.rotation.z=TP_UP.az;armR.userData.el.rotation.x=TP_UP.el;armR.userData.hand.rotation.set(0,-.9,0);headG.rotation.x=.32;
-  P.updateMatrixWorld(true);const ph=new THREE.Vector3();tpPhone.getWorldPosition(ph);const cp=P.localToWorld(new THREE.Vector3(.07,1.74,-.12));cam.position.copy(cp);cam.lookAt(ph);}}
+ const E=tpEye();cam.position.copy(tpCamFrom.p).lerp(E.e,ck);cam.quaternion.copy(tpCamFrom.q).slerp(E.q,ck);
+ tpPov(ck>.92);
+ if(a.t>=T3){const d=a.dir,cb=a.onEnd;a.onEnd=null;if(d<0){tpA=null;tpOver=null;tpPov(false);tpPhone.visible=false;tpCamFrom=null;headG.rotation.x=0;armR.userData.hand.rotation.set(0,0,0);camKey='';pickCam();S.phase='play';ui();}else{a.hold=true;}cb&&cb();}}
+function tpHold(){if(tpA&&tpA.hold){tpSetPose(TP_UP,1);tpOver={r:LR_UP,grip:1,head:.35};const E=tpEye();cam.position.copy(E.e);cam.quaternion.copy(E.q);tpPov(true);}}
 
 // ---- the phone screen overlay follows the 3D screen
-function phoneRect(){const ph=VIEW==='fp'?fpPhone:tpPhone;const scr=ph.userData.scr;scr.updateMatrixWorld(true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+function phoneRect(){const ph=fpPhone.visible?fpPhone:tpPhone;const scr=ph.userData.scr;scr.updateMatrixWorld(true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){_v3.set(sx*(PHW-.0048)/2,sy*(PHH-.0062)/2,0);scr.localToWorld(_v3);_v3.project(cam);const X=(_v3.x+1)/2*innerWidth,Y=(1-_v3.y)/2*innerHeight;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);}
  return {x0,y0,x1,y1};}
 function placePhoneUI(){const el=$('#mPhone .phone');if($('#mPhone').hidden)return;const r=phoneRect();const h=r.y1-r.y0,w=r.x1-r.x0;const s=Math.min(h/700,w/330);el.style.transform=`translate(${(r.x0+r.x1)/2-165*s}px,${(r.y0+r.y1)/2-350*s}px) scale(${s})`;}
@@ -142,16 +145,16 @@ function phoneOpen(){if(phoneBusy)return;phoneBusy=true;sfx('soft');drawScreen(S
  const done=()=>{phoneBusy=false;if(S.charge<1){say('Aperto o botão de ligar. A tela não acende.','Sem bateria. Preciso carregar.');onDone=()=>phoneClose(true);return;}
    drawScreen('on');ptab='inicio';$('#mPhone').hidden=false;renderPhone();placePhoneUI();};
  if(VIEW==='fp'){fpPhone.visible=true;fpPlay([{pose:'holdLow',d:.45,cam:[.2,-.42,-.32]},{pose:'hold',d:.55}],()=>{S.phase='play';fpRig.visible=true;fpHolding=true;done();});}
- else{S.phase='anim';ui();tpA={dir:1,t:0,onEnd:()=>{S.phase='play';done();}};}}
+ else{S.phase='anim';ui();tpCamFrom=null;tpA={dir:1,t:0,onEnd:()=>{S.phase='play';done();}};}}
 let fpHolding=false;
 function phoneClose(silent){if(phoneBusy)return;$('#mPhone').hidden=true;phoneBusy=true;drawScreen('off');
- const fin=()=>{phoneBusy=false;fpPhone.visible=false;if(!silent)afterPhone();};
+ const fin=()=>{phoneBusy=false;fpPhone.visible=false;if(VIEW!=='fp'){fpRig.visible=false;fpHolding=false;}if(!silent)afterPhone();};
  if(VIEW==='fp'){fpHolding=false;fpPlay([{pose:'holdLow',d:.35},{pose:'rest',d:.4}],fin);}
- else if(tpA){S.phase='anim';ui();tpA.dir=-1;tpA.t=0;tpA.hold=false;tpA.onEnd=fin;}else fin();}
+ else if(tpA){S.phase='anim';ui();tpA.dir=-1;tpA.t=0;tpA.hold=false;tpA.onEnd=fin;tpCamFrom={p:cam.position.clone(),q:cam.quaternion.clone()};const k0=camKey;camKey='';pickCam();tpCamFrom.p0=tpCamFrom.p;const fixed={p:cam.position.clone(),q:cam.quaternion.clone()};cam.position.copy(tpCamFrom.p);cam.quaternion.copy(tpCamFrom.q);tpCamFrom=fixed;}else fin();}
 function fpHoldTick(){if(!fpHolding||fpA)return;fpRig.visible=true;const t=performance.now()/1000;const qW=cam.quaternion.clone().multiply(basisQ(POSE.hold.F,POSE.hold.N));fpHand.quaternion.copy(qW);
- const at=cam.localToWorld(new THREE.Vector3(POSE.hold.cam[0]+Math.sin(t*.9)*.0012,POSE.hold.cam[1]+Math.sin(t*1.3)*.0012,POSE.hold.cam[2]));fpHand.position.copy(gripToWrist(at,qW));fpHand.userData.curl(.82,0);}
+ const at=cam.localToWorld(new THREE.Vector3(POSE.hold.cam[0]+Math.sin(t*.9)*.0012,POSE.hold.cam[1]+Math.sin(t*1.3)*.0012,POSE.hold.cam[2]));fpHand.position.copy(gripToWrist(at,qW));fpHand.userData.wrap();}
 let scrAcc=0;
-function handsTick(dt){fpTick(dt);fpHoldTick();tpPhoneTick(dt);tpHold();placePhoneUI();scrAcc+=dt;if(scrAcc>1){scrAcc=0;if(deskPhone.visible&&S.room==='quarto'&&!fpPhone.visible&&!tpPhone.visible)drawScreen('charge');else if(scrMode==='lock')drawScreen('lock');}}
+function handsTick(dt){if(VIEW!=='fp'&&!fpA&&!tpA){fpHolding=false;fpRig.visible=false;}fpTick(dt);fpHoldTick();tpPhoneTick(dt);tpHold();placePhoneUI();scrAcc+=dt;if(scrAcc>1){scrAcc=0;if(deskPhone.visible&&S.room==='quarto'&&!fpPhone.visible&&!tpPhone.visible)drawScreen('charge');else if(scrMode==='lock')drawScreen('lock');}}
 
 // ---- backpack / outlet sequences (first person); third person gets a short reach
 function tpReach(cb){S.phase='anim';ui();let t=0;const iv=setInterval(()=>{t+=.05;const k=Math.sin(Math.min(1,t/.9)*Math.PI);armR.rotation.x=-1.0*k;armR.userData.el.rotation.x=-.3*k;if(t>=.9){clearInterval(iv);S.phase='play';ui();cb();}},50);}
@@ -180,3 +183,5 @@ function seqUnplug(cb){if(VIEW!=='fp'){tpReach(()=>{setDesk(false);cb();});retur
   {pose:'reach',at:[1.53,deskTopY+.03,.46],d:.25,curl:.8,end:()=>{deskPhone.visible=false;fpPhone.visible=true;drawScreen(S.charge>=1?'lock':'dead');sfx('pick');}},
   {look:[OUTLET.x,OUTLET.y-.1,OUTLET.z],pose:'holdLow',d:.5,end:()=>{cable.visible=false;wallPlug.visible=false;}},
   {pose:'hold',d:.5},{pose:'hold',d:.7},{pose:'holdLow',d:.3},{pose:'rest',d:.4,end:()=>{fpPhone.visible=false;drawScreen('off');}}],cb);}
+
+/* = lola = */
