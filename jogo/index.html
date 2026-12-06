@@ -1674,7 +1674,7 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
   bodyFP(VIEW==='fp');
 }
 // primeira pessoa: do corpo, só antebraços, mãos e pernas ficam visíveis (nada de peito, barriga ou cabeça)
-let FPARM=null;var SHDROP=.14;
+let FPARM=null;var SHDROP=.24;
 // A troca é feita na hora de desenhar: na câmera do jogador some o resto do corpo, mas a sombra e o reflexo usam o corpo inteiro.
 let FPON=false;
 function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(/ForeArm|Hand|Foot|Toe/.test(b.n)||/Leg$/.test(b.n)&&!/UpLeg/.test(b.n))FPARM.add(i);});}

@@ -57,7 +57,8 @@ function shell(person,gk,maskFn,off,opt={}){let g_edge=null;const D=HUM._D();con
       tmp.set(pos);g_edge=new Set(bn.keys());}
     for(let it=0;it<opt.smooth;it++){for(let j=0;j<n;j++){if(opt.pinEdges!==false&&edge[j])continue;let x=0,y=0,z=0,c=0;for(const q of nb[j]){x+=pos[q*3];y+=pos[q*3+1];z+=pos[q*3+2];c++;}if(!c)continue;const s=opt.smoothK||.5;tmp[j*3]=pos[j*3]*(1-s)+x/c*s;tmp[j*3+1]=pos[j*3+1]*(1-s)+y/c*s;tmp[j*3+2]=pos[j*3+2]*(1-s)+z/c*s;}
       // não pode entrar no corpo: distância mínima ao longo da normal
-      for(let j=0;j<n;j++){const b=G.v[verts[j]];const dx=tmp[j*3]-P[b*3],dy=tmp[j*3+1]-P[b*3+1],dz=tmp[j*3+2]-P[b*3+2];const d=dx*N[b*3]+dy*N[b*3+1]+dz*N[b*3+2];const mn=offs[j]*(typeof opt.minK==='function'?opt.minK(b):(opt.minK??.75));if(d<mn){tmp[j*3]+=N[b*3]*(mn-d);tmp[j*3+1]+=N[b*3+1]*(mn-d);tmp[j*3+2]+=N[b*3+2]*(mn-d);}}
+      for(let j=0;j<n;j++){const b=G.v[verts[j]];const dx=tmp[j*3]-P[b*3],dy=tmp[j*3+1]-P[b*3+1],dz=tmp[j*3+2]-P[b*3+2];const d=dx*N[b*3]+dy*N[b*3+1]+dz*N[b*3+2];const mn=offs[j]*(typeof opt.minK==='function'?opt.minK(b):(opt.minK??.75));if(d<mn){tmp[j*3]+=N[b*3]*(mn-d);tmp[j*3+1]+=N[b*3+1]*(mn-d);tmp[j*3+2]+=N[b*3+2]*(mn-d);}
+        if(opt.maxDrift){const md=typeof opt.maxDrift==='function'?opt.maxDrift(b):opt.maxDrift;const o=offs[j];const ex=tmp[j*3]-(P[b*3]+N[b*3]*o),ey=tmp[j*3+1]-(P[b*3+1]+N[b*3+1]*o),ez=tmp[j*3+2]-(P[b*3+2]+N[b*3+2]*o);const L=Math.hypot(ex,ey,ez);if(L>md){const f=md/L;tmp[j*3]=P[b*3]+N[b*3]*o+ex*f;tmp[j*3+1]=P[b*3+1]+N[b*3+1]*o+ey*f;tmp[j*3+2]=P[b*3+2]+N[b*3+2]*o+ez*f;}}}
       pos.set(tmp);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setAttribute('rest',new THREE.BufferAttribute(rest,3));g.setIndex(new THREE.BufferAttribute(idx,1));
@@ -214,7 +215,7 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
   if(c.top&&c.top!=='nenhum'){const sleeve={regata:-1,camiseta:.42,listrada:.42,camisa:2,moletom:2,manga:2,vestido:.3}[c.top]??.42;
     const lowY=c.top==='vestido'?-0.02:(c.top==='moletom'?-0.02:0.0);
     const scoop={regata:.03,vestido:.025,camiseta:.012,listrada:.012}[c.top]||.004;
-    const mask=b=>{const y=V[b*3+1],z=V[b*3+2],x=V[b*3];const cut=neckY+(z<0?.018:0)-Math.max(0,z)/.09*scoop*Math.max(0,1-Math.abs(x)/.06);{const ax=Math.max(0,Math.abs(x)-.035);if(y>cut+ax*ax*14+ax*.6)return 0;}if(weightIn(neckB,b)>.45)return 0;
+    const mask=b=>{const y=V[b*3+1],z=V[b*3+2],x=V[b*3];const cut=neckY+(z<0?.018:0)-Math.max(0,z)/.09*scoop*Math.max(0,1-Math.abs(x)/.06);{const ax=Math.max(0,Math.abs(x)-.03);if(y>cut+ax*ax*6+ax*.25)return 0;}if(weightIn(neckB,b)>.3)return 0;
       if(weightIn(handB,b)>.3||weightIn(fingB,b)>.1)return 0;
       const hem=c.top==='vestido'?-.02:c.top==='moletom'?-.02:.0;if(y<hem)return 0;
       const wt=weightIn(torsoB,b)+weightIn(hipsB,b)+weightIn(neckB,b)+weightIn(ulegB,b);
@@ -223,7 +224,7 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
       else{if(wa>0&&tArm(b)<sleeve)w+=wa;if(sleeve>1){w+=wa+wf*(tFore(b)<.96?1:0);}}
       return w>.5?1:0;};
     const off=c.top==='moletom'?.013:c.top==='camisa'?.01:.0095;
-    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?30:24,smoothK:.6,minK:b=>V[b*3+1]>neckY-.035?.6:.08,edgeSmooth:90});
+    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?45:40,smoothK:.7,minK:b=>V[b*3+1]>neckY-.035?.6:.05,maxDrift:b=>V[b*3+1]>neckY-.08?.004:.02,edgeSmooth:90});
     if(g)parts.push(['top',g,KIND[c.top]||0,colsFor('top',c)]);
     for(let b=0;b<D.nv;b++)if(mask(b))hidden[b]=1;
     if(g&&g.userData.edge)for(const b of g.userData.edge)if(V[b*3+1]<.5)hidden[b]=0;}
