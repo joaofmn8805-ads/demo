@@ -1260,12 +1260,15 @@ applyCam();
 // VIEW: 'fp' (primeira pessoa) até a criação de personagem no espelho; depois 'tp' (câmeras fixas)
 let VIEW='fp';
 const _eye=new THREE.Vector3(),_eyeS=new THREE.Vector3();let eyeInit=false;
+const _lieOff=new THREE.Vector3();
 function fpCam(moving){if(S.pitch==null)S.pitch=-.12;P.visible=!!PERSON;for(const o of [...winObjs,...doorObjs])o.visible=true;const cp=Math.cos(S.pitch);
   if(PERSON&&!fpA){eyePos(_eye);const fx=Math.sin(S.rot),fz=Math.cos(S.rot);
     // câmera estável: em pé, a posição horizontal vem do jogador (não do balanço da animação); a altura é suavizada
-    if(!SEAT){const eh=PERSON.char.height*.935;_eye.set(S.x+fx*.1,eh+(moving?Math.sin(walkPh)*.012:0),S.z+fz*.1);}
+    if(!SEAT){const eh=PERSON.char.height*.935,fw=.1+.17*Math.max(0,-S.pitch-.3);_eye.set(S.x+fx*fw,eh+(moving?Math.sin(walkPh)*.012:0),S.z+fz*fw);}
+    // deitado: a cabeça "levanta" um pouco do travesseiro para enxergar por cima do peito, até os pés
+    if(SEAT&&SEAT.kind==='lie'&&SEAT.phase!=='rise')_eye.add(_lieOff.set(0,-.07,.15).applyQuaternion(P.quaternion));
     if(!eyeInit||_eye.distanceTo(_eyeS)>.6){_eyeS.copy(_eye);eyeInit=true;}
-    const kk=SEAT?.12:.08;_eyeS.x+=(_eye.x-_eyeS.x)*(SEAT?kk:.6);_eyeS.z+=(_eye.z-_eyeS.z)*(SEAT?kk:.6);_eyeS.y+=(_eye.y-_eyeS.y)*kk;
+    const kk=SEAT?.5:.08;_eyeS.x+=(_eye.x-_eyeS.x)*(SEAT?kk:.6);_eyeS.z+=(_eye.z-_eyeS.z)*(SEAT?kk:.6);_eyeS.y+=(_eye.y-_eyeS.y)*kk;
     cam.position.set(_eyeS.x,_eyeS.y,_eyeS.z);cam.lookAt(cam.position.x+fx*cp,cam.position.y+Math.sin(S.pitch),cam.position.z+fz*cp);return;}
   const bob=moving?Math.sin(walkPh)*.018:0;const ey=PERSON?_eyeS.y||1.58:1.58+bob;cam.position.set(PERSON?_eyeS.x:S.x,ey,PERSON?_eyeS.z:S.z);cam.lookAt(cam.position.x+Math.sin(S.rot)*cp,ey+Math.sin(S.pitch),cam.position.z+Math.cos(S.rot)*cp);}
 function look(dx,dy){S.rot-=dx;S.pitch=Math.max(-1.25,Math.min(1.1,(S.pitch||0)-dy));}
@@ -1673,18 +1676,28 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
   LB.Head.scale.setScalar(povHead?.001:1);
   bodyFP(VIEW==='fp');
 }
-// primeira pessoa: do corpo, só antebraços, mãos e pernas ficam visíveis (nada de peito, barriga ou cabeça)
-let FPARM=null;var SHDROP=.24;
+// primeira pessoa: o corpo inteiro aparece, menos cabeça e pescoço (a câmera fica dentro da cabeça)
+let FPARM=null;const FPTORSO=new Set();var SHDROP=.24;
 // A troca é feita na hora de desenhar: na câmera do jogador some o resto do corpo, mas a sombra e o reflexo usam o corpo inteiro.
 let FPON=false;
-function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(/ForeArm|Hand|Foot|Toe/.test(b.n)||/Leg$/.test(b.n)&&!/UpLeg/.test(b.n))FPARM.add(i);});}
+// em 1ª pessoa, o que fica a menos de ~20 cm da câmera (peito, ombros vistos de dentro) é recortado com borda redonda, sem serrilhado
+const FPU={on:{value:0},c:{value:new THREE.Vector3()},r:{value:.2}};
+function fpClipMat(m){if(!m||m.userData.fpClip)return;m.userData.fpClip=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
+  m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.uniforms.fpOn=FPU.on;sh.uniforms.fpC=FPU.c;sh.uniforms.fpR=FPU.r;
+    sh.vertexShader='varying vec3 vFpW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFpW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader='uniform float fpOn;uniform vec3 fpC;uniform float fpR;varying vec3 vFpW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(fpOn>.5&&distance(vFpW,fpC)<fpR)discard;');};
+  m.customProgramCacheKey=()=>(pk?pk():'')+'|fp|'+(prev?prev.toString().length+prev.toString().slice(0,200):'');m.needsUpdate=true;}
+function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(!/^(Neck|Head)$/.test(b.n))FPARM.add(i);if(/^(Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.n))FPTORSO.add(i);});}
   PERSON.root.traverse(o=>{if(!o.isMesh||o.userData.fpHook)return;o.userData.fpHook=1;const g=o.geometry;const skinned=!!(g.attributes.skinIndex&&g.index);
     if(o.userData.fpVis!=null){o.visible=o.userData.fpVis;}
-    if(skinned){const u=g.userData;u.fullIdx=g.index;const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=g.index.array;const dom=new Uint8Array(si.count);
-      for(let v=0;v<si.count;v++){let bw=-1,bi=0;for(let k=0;k<4;k++){const w=sw.array[v*4+k];if(w>bw){bw=w;bi=si.array[v*4+k];}}dom[v]=FPARM.has(bi)?1:0;}
+    if(skinned){const u=g.userData;u.fullIdx=g.index;const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=g.index.array,ps=g.attributes.position;const dom=new Uint8Array(si.count);
+      // altura de corte (pose de ligação): um pouco acima do peito, abaixo da base do pescoço — some o que ficaria colado na câmera
+      let cutY=Infinity;if(o.skeleton){const bi=n=>o.skeleton.bones.findIndex(b=>b.name===n||b.name.endsWith(n));const yOf=i=>i<0?null:new THREE.Matrix4().copy(o.skeleton.boneInverses[i]).invert().elements[13];const ys=yOf(bi('Spine2')),yn=yOf(bi('Neck'));if(ys!=null&&yn!=null)cutY=ys+(yn-ys)*.45;}
+      for(let v=0;v<si.count;v++){let bw=-1,bi=0,hw=0;for(let k=0;k<4;k++){const w=sw.array[v*4+k],b=si.array[v*4+k];if(w>bw){bw=w;bi=b;}if(!FPARM.has(b))hw+=w;}dom[v]=FPARM.has(bi)&&hw<.05?1:0;}
       const keep=[];for(let t=0;t<I.length;t+=3)if(dom[I[t]]&&dom[I[t+1]]&&dom[I[t+2]])keep.push(I[t],I[t+1],I[t+2]);u.fpIdx=new THREE.BufferAttribute(si.count>65535?new Uint32Array(keep):new Uint16Array(keep),1);}
+    if(skinned)(Array.isArray(o.material)?o.material:[o.material]).forEach(fpClipMat);
     const ob=o.onBeforeRender,oa=o.onAfterRender;
-    o.onBeforeRender=function(r,sc,c,geo,mat,grp){const fp=FPON&&c===cam;
+    o.onBeforeRender=function(r,sc,c,geo,mat,grp){const fp=FPON&&c===cam;FPU.on.value=fp?1:0;if(fp){FPU.c.value.copy(cam.position);FPU.r.value=!SEAT?.2:SEAT.kind==='lie'?.24:.22;}
       if(skinned){const u=this.geometry.userData;if(u.fpIdx&&this.geometry.index===u.fullIdx||this.geometry.index===u.fpIdx)this.geometry.setIndex(fp?u.fpIdx:u.fullIdx);}
       else if(c===cam||c&&c.isPerspectiveCamera&&!c.isShadow){const m=this.material;if(m&&!Array.isArray(m)){if(m.userData.dw==null)m.userData.dw=m.depthWrite;m.colorWrite=!fp;m.depthWrite=fp?false:m.userData.dw;}}
       if(ob)ob.call(this,r,sc,c,geo,mat,grp);};
@@ -2404,7 +2417,7 @@ function restoreScene(){setTimeout(plugState,0);if(S.f.rafaOpen&&SALA.rafaDoor)S
 /* ================= loop ================= */
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt);if(window.__camO){const p0=cam.position.clone(),q0=cam.quaternion.clone();const o=__camO;const base=o.rel?p0:new THREE.Vector3();cam.position.set(base.x+o.p[0],base.y+o.p[1],base.z+o.p[2]);cam.lookAt(base.x+o.l[0],base.y+o.l[1],base.z+o.l[2]);R.render(scene,cam);cam.position.copy(p0);cam.quaternion.copy(q0);}else R.render(scene,cam);}catch(e){console.error(e);}requestAnimationFrame(frame);}
-window.__dbg={get PERSON(){return PERSON},rebuildNow,get CH(){return CH},saveGame,savesList,deleteSave,openSaves,die,blocked,keys,DR,dreamStart3D,dreamNext,sitDown,standUp,get SEAT(){return SEAT},get ANIM(){return ANIM},fpHand,fpPhone,get S(){return S},set S(v){S=v},ACT,restoreScene,cams:CAMS,setCam:k=>{camKey=k;applyCam();},setView:v=>{VIEW=v;ui();},clearMsg:()=>{queue=[];if(typing){clearInterval(typing.iv);typing=null;}$('#msg').hidden=true;},goTo,startCreate,get lookOut(){return lookOut},phoneOpen,phoneClose,get phase(){return S.phase},get tpA(){return tpA},P,tpPhone,fpRig,openBreaker,flipBreaker,get VIEW(){return VIEW},get cam(){return cam},salaIT,get scene(){return scene},R,get LB(){return LB}};
+window.__dbg={get PERSON(){return PERSON},get LB(){return LB},P,cam,rebuildNow,get CH(){return CH},saveGame,savesList,deleteSave,openSaves,die,blocked,keys,DR,dreamStart3D,dreamNext,sitDown,standUp,get SEAT(){return SEAT},get ANIM(){return ANIM},fpHand,fpPhone,get S(){return S},set S(v){S=v},ACT,restoreScene,cams:CAMS,setCam:k=>{camKey=k;applyCam();},setView:v=>{VIEW=v;ui();},clearMsg:()=>{queue=[];if(typing){clearInterval(typing.iv);typing=null;}$('#msg').hidden=true;},goTo,startCreate,get lookOut(){return lookOut},phoneOpen,phoneClose,get phase(){return S.phase},get tpA(){return tpA},P,tpPhone,fpRig,openBreaker,flipBreaker,get VIEW(){return VIEW},get cam(){return cam},salaIT,get scene(){return scene},R,get LB(){return LB}};
 function boot(data){humanLoad();if(data&&data.S&&data.S.phase==='play'){S=data.S;restoreScene();$('#start').hidden=true;ui();}window.claude?.hot?.snapshot?.(()=>({S}));requestAnimationFrame(frame);}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
