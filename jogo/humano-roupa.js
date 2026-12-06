@@ -57,7 +57,7 @@ function shell(person,gk,maskFn,off,opt={}){let g_edge=null;const D=HUM._D();con
       tmp.set(pos);g_edge=new Set(bn.keys());}
     for(let it=0;it<opt.smooth;it++){for(let j=0;j<n;j++){if(opt.pinEdges!==false&&edge[j])continue;let x=0,y=0,z=0,c=0;for(const q of nb[j]){x+=pos[q*3];y+=pos[q*3+1];z+=pos[q*3+2];c++;}if(!c)continue;const s=opt.smoothK||.5;tmp[j*3]=pos[j*3]*(1-s)+x/c*s;tmp[j*3+1]=pos[j*3+1]*(1-s)+y/c*s;tmp[j*3+2]=pos[j*3+2]*(1-s)+z/c*s;}
       // não pode entrar no corpo: distância mínima ao longo da normal
-      for(let j=0;j<n;j++){const b=G.v[verts[j]];const dx=tmp[j*3]-P[b*3],dy=tmp[j*3+1]-P[b*3+1],dz=tmp[j*3+2]-P[b*3+2];const d=dx*N[b*3]+dy*N[b*3+1]+dz*N[b*3+2];const mn=offs[j]*(opt.minK??.75);if(d<mn){tmp[j*3]+=N[b*3]*(mn-d);tmp[j*3+1]+=N[b*3+1]*(mn-d);tmp[j*3+2]+=N[b*3+2]*(mn-d);}}
+      for(let j=0;j<n;j++){const b=G.v[verts[j]];const dx=tmp[j*3]-P[b*3],dy=tmp[j*3+1]-P[b*3+1],dz=tmp[j*3+2]-P[b*3+2];const d=dx*N[b*3]+dy*N[b*3+1]+dz*N[b*3+2];const mn=offs[j]*(typeof opt.minK==='function'?opt.minK(b):(opt.minK??.75));if(d<mn){tmp[j*3]+=N[b*3]*(mn-d);tmp[j*3+1]+=N[b*3+1]*(mn-d);tmp[j*3+2]+=N[b*3+2]*(mn-d);}}
       pos.set(tmp);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setAttribute('rest',new THREE.BufferAttribute(rest,3));g.setIndex(new THREE.BufferAttribute(idx,1));
@@ -223,7 +223,7 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
       else{if(wa>0&&tArm(b)<sleeve)w+=wa;if(sleeve>1){w+=wa+wf*(tFore(b)<.96?1:0);}}
       return w>.5?1:0;};
     const off=c.top==='moletom'?.013:c.top==='camisa'?.01:.0095;
-    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?30:24,smoothK:.6,minK:.6,edgeSmooth:90});
+    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?30:24,smoothK:.6,minK:b=>V[b*3+1]>neckY-.035?.6:.08,edgeSmooth:90});
     if(g)parts.push(['top',g,KIND[c.top]||0,colsFor('top',c)]);
     for(let b=0;b<D.nv;b++)if(mask(b))hidden[b]=1;
     if(g&&g.userData.edge)for(const b of g.userData.edge)if(V[b*3+1]<.5)hidden[b]=0;}
