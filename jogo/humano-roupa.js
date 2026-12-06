@@ -24,8 +24,21 @@ function boneT(person,name,P,b){// posição ao longo do osso 0..1 (cabeça->cau
   return ((P[b*3]-h.x)*dx+(P[b*3+1]-h.y)*dy+(P[b*3+2]-h.z)*dz)/l2;}
 
 /* casca: copia triângulos de um grupo cuja máscara > lim, empurra pela normal, suaviza (o tecido "atravessa" vales) */
-function shell(person,gk,maskFn,off,opt={}){let g_edge=null;const D=HUM._D();const G=D.G[gk];const P=person.P,N=person.N;const nv=G.v.length;
+/* normais iguais nos dois lados de uma costura de UV (senão aparece um "bico" de sombra) */
+function seamNormals(g){g.computeVertexNormals();const b=g.userData.base;if(!b)return;const na=g.attributes.normal,a=na.array;const acc=new Map();
+  for(let j=0;j<b.length;j++){let v=acc.get(b[j]);if(!v){v=[0,0,0];acc.set(b[j],v);}v[0]+=a[j*3];v[1]+=a[j*3+1];v[2]+=a[j*3+2];}
+  for(const v of acc.values()){const l=Math.hypot(v[0],v[1],v[2])||1;v[0]/=l;v[1]/=l;v[2]/=l;}
+  // malha grossa: suaviza o campo de normais entre vizinhos (tira "bicos" de luz nas dobras)
+  if(g.index){const ix=g.index.array,adj=new Map();for(let i=0;i<ix.length;i+=3)for(let e=0;e<3;e++){const p=b[ix[i+e]],q=b[ix[i+(e+1)%3]];if(!adj.has(p))adj.set(p,new Set());if(!adj.has(q))adj.set(q,new Set());adj.get(p).add(q);adj.get(q).add(p);}
+    for(let it=0;it<3;it++){const nw=new Map();for(const [k,v] of acc){const S=adj.get(k);const r=[v[0],v[1],v[2]];if(S)for(const q of S){const u=acc.get(q);r[0]+=u[0]*.5;r[1]+=u[1]*.5;r[2]+=u[2]*.5;}const l=Math.hypot(r[0],r[1],r[2])||1;nw.set(k,[r[0]/l,r[1]/l,r[2]/l]);}for(const [k,v] of nw)acc.set(k,v);}}
+  for(let j=0;j<b.length;j++){const v=acc.get(b[j]);a[j*3]=v[0];a[j*3+1]=v[1];a[j*3+2]=v[2];}na.needsUpdate=true;}
+function shell(person,gk,maskFn,off,opt={}){let g_edge=null,g_bn=null;const D=HUM._D();const G=D.G[gk];const P=person.P,N=person.N;const nv=G.v.length;
   const m=new Float32Array(nv);for(let k=0;k<nv;k++)m[k]=maskFn(G.v[k],k);
+  if(opt.close){// fecha furinhos da máscara (vértice cercado de tecido vira tecido)
+    const nbK=Array.from({length:nv},()=>[]);for(let t=0;t<G.i.length;t+=3){const a=G.i[t],b=G.i[t+1],c=G.i[t+2];nbK[a].push(b,c);nbK[b].push(a,c);nbK[c].push(a,b);}
+    for(let it=0;it<opt.close;it++){const add=[];for(let k=0;k<nv;k++){if(m[k]>.5||!nbK[k].length)continue;let a=0;for(const q of nbK[k])a+=m[q]>.5?1:0;if(a/nbK[k].length>.74)add.push(k);}
+      if(!add.length)break;for(const k of add)m[k]=1;
+      const bm=new Map();for(let k=0;k<nv;k++)if(m[k]>.5)bm.set(G.v[k],1);for(let k=0;k<nv;k++)if(bm.has(G.v[k]))m[k]=1;}}
   const keep=[];for(let t=0;t<G.i.length;t+=3){const a=G.i[t],b=G.i[t+1],c=G.i[t+2];if(m[a]>.5&&m[b]>.5&&m[c]>.5)keep.push(a,b,c);}
   if(!keep.length)return null;
   const map=new Int32Array(nv).fill(-1);const verts=[];for(const k of keep)if(map[k]<0){map[k]=verts.length;verts.push(k);}
@@ -44,17 +57,23 @@ function shell(person,gk,maskFn,off,opt={}){let g_edge=null;const D=HUM._D();con
     {const ec=new Map();const key=(a,b)=>{const A=G.v[verts[a]],B=G.v[verts[b]];return A<B?A*65536+B:B*65536+A;};
      for(let t=0;t<idx.length;t+=3)for(const [a,b] of [[idx[t],idx[t+1]],[idx[t+1],idx[t+2]],[idx[t+2],idx[t]]]){const k=key(a,b);ec.set(k,(ec.get(k)||0)+1);}
      for(let t=0;t<idx.length;t+=3)for(const [a,b] of [[idx[t],idx[t+1]],[idx[t+1],idx[t+2]],[idx[t+2],idx[t]]])if(ec.get(key(a,b))===1){edge[a]=1;edge[b]=1;}
-     for(const l of byBase.values())if(l.some(j=>edge[j]))for(const j of l)edge[j]=1;}
+     for(const l of byBase.values())if(l.some(j=>edge[j]))for(const j of l)edge[j]=1;
+     // furinhos internos da malha (mamilos, umbigo): não são borda de verdade, o tecido passa por cima
+     {const be=new Map();const add=(a,b)=>{if(!be.has(a))be.set(a,[]);be.get(a).push(b);};
+      for(let t=0;t<idx.length;t+=3)for(const [a,b] of [[idx[t],idx[t+1]],[idx[t+1],idx[t+2]],[idx[t+2],idx[t]]])if(ec.get(key(a,b))===1){const A=G.v[verts[a]],B=G.v[verts[b]];add(A,B);add(B,A);}
+      const vis=new Set();for(const v0 of be.keys()){if(vis.has(v0))continue;const comp=[v0];vis.add(v0);let per=0;for(let q=0;q<comp.length;q++){const v=comp[q];for(const w of be.get(v)){per+=Math.hypot(P[v*3]-P[w*3],P[v*3+1]-P[w*3+1],P[v*3+2]-P[w*3+2])/2;if(!vis.has(w)){vis.add(w);comp.push(w);}}}
+        if(per<.25)for(const v of comp)for(const j of byBase.get(v)||[])edge[j]=0;}}}
     // borda: suaviza a linha de corte (tira o serrilhado dos triângulos)
     if(opt.edgeSmooth){const BV=j=>G.v[verts[j]];const ec2=new Map();const kk=(a,b)=>a<b?a*1e6+b:b*1e6+a;
       for(let t=0;t<idx.length;t+=3)for(const [a,b] of [[idx[t],idx[t+1]],[idx[t+1],idx[t+2]],[idx[t+2],idx[t]]]){const k=kk(BV(a),BV(b));ec2.set(k,(ec2.get(k)||0)+1);}
       const bn=new Map();const add=(x,y)=>{if(!bn.has(x))bn.set(x,new Set());bn.get(x).add(y);};
       for(const [k,c] of ec2)if(c===1){const A=Math.floor(k/1e6),B=k-A*1e6;add(A,B);add(B,A);}
+      {const vis=new Set();for(const v0 of [...bn.keys()]){if(vis.has(v0))continue;const comp=[v0];vis.add(v0);let per=0;for(let q=0;q<comp.length;q++){const v=comp[q];for(const w of bn.get(v)){per+=Math.hypot(P[v*3]-P[w*3],P[v*3+1]-P[w*3+1],P[v*3+2]-P[w*3+2])/2;if(!vis.has(w)){vis.add(w);comp.push(w);}}}if(per<.25)for(const v of comp)bn.delete(v);}}
       const bp=new Map();for(const v of bn.keys()){const j=byBase.get(v)[0];bp.set(v,[pos[j*3],pos[j*3+1],pos[j*3+2]]);}
       for(let it=0;it<opt.edgeSmooth;it++){const nw=new Map();for(const [v,S] of bn){const p0=bp.get(v);if(S.size!==2){nw.set(v,p0);continue;}const [x,y]=[...S];const p1=bp.get(x),p2=bp.get(y);nw.set(v,[p0[0]*.4+(p1[0]+p2[0])*.3,p0[1]*.4+(p1[1]+p2[1])*.3,p0[2]*.4+(p1[2]+p2[2])*.3]);}
         for(const [v,q] of nw){const j=byBase.get(v)[0],o=offs[j];const d=(q[0]-P[v*3])*N[v*3]+(q[1]-P[v*3+1])*N[v*3+1]+(q[2]-P[v*3+2])*N[v*3+2];if(d<o){const e=o-d;q[0]+=N[v*3]*e;q[1]+=N[v*3+1]*e;q[2]+=N[v*3+2]*e;}bp.set(v,q);}}
       for(const [v,q] of bp)for(const j of byBase.get(v)){pos[j*3]=q[0];pos[j*3+1]=q[1];pos[j*3+2]=q[2];}
-      tmp.set(pos);g_edge=new Set(bn.keys());}
+      tmp.set(pos);g_edge=new Set(bn.keys());g_bn=bn;}
     for(let it=0;it<opt.smooth;it++){for(let j=0;j<n;j++){if(opt.pinEdges!==false&&edge[j])continue;let x=0,y=0,z=0,c=0;for(const q of nb[j]){x+=pos[q*3];y+=pos[q*3+1];z+=pos[q*3+2];c++;}if(!c)continue;const s=opt.smoothK||.5;tmp[j*3]=pos[j*3]*(1-s)+x/c*s;tmp[j*3+1]=pos[j*3+1]*(1-s)+y/c*s;tmp[j*3+2]=pos[j*3+2]*(1-s)+z/c*s;}
       // não pode entrar no corpo: distância mínima ao longo da normal
       for(let j=0;j<n;j++){const b=G.v[verts[j]];const dx=tmp[j*3]-P[b*3],dy=tmp[j*3+1]-P[b*3+1],dz=tmp[j*3+2]-P[b*3+2];const d=dx*N[b*3]+dy*N[b*3+1]+dz*N[b*3+2];const mn=offs[j]*(typeof opt.minK==='function'?opt.minK(b):(opt.minK??.75));if(d<mn){tmp[j*3]+=N[b*3]*(mn-d);tmp[j*3+1]+=N[b*3+1]*(mn-d);tmp[j*3+2]+=N[b*3+2]*(mn-d);}
@@ -62,9 +81,9 @@ function shell(person,gk,maskFn,off,opt={}){let g_edge=null;const D=HUM._D();con
       pos.set(tmp);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setAttribute('rest',new THREE.BufferAttribute(rest,3));g.setIndex(new THREE.BufferAttribute(idx,1));
-  if(opt.smooth)g.computeVertexNormals();
   const base=new Int32Array(n);for(let j=0;j<n;j++)base[j]=G.v[verts[j]];g.userData.base=base;
-  g.userData.mask=m;g.userData.edge=g_edge;return g;}
+  if(opt.smooth)seamNormals(g);
+  g.userData.mask=m;g.userData.edge=g_edge;g.userData.bn=g_bn;return g;}
 
 /* ----------------------------------------------------------- textura de tecido "assada" em UV com padrão em 3D */
 const CLOTH_FS=`precision highp float;uniform vec3 c1,c2,c3;uniform float kind,mode;varying vec3 P;varying vec2 vUv;
@@ -198,6 +217,26 @@ function buildBeard(person,c){const t={curta:[4,.0016],cheia:[8,.0042],bigode:[5
     const m=new THREE.SkinnedMesh(g,mat.clone());m.material.alphaTest=.3+.6*(i/L);m.name='beard';out.push(m);}
   return out;}
 
+/* ----------------------------------------------------------- gola e barras: um cordão de malha costurado na borda (esconde o serrilhado do corte) */
+function ribFromEdges(g,rad,outK){const D=HUM._D();const bn=g.userData.bn;if(!bn)return null;const base=g.userData.base,pa=g.attributes.position,na=g.attributes.normal;
+  const r0=new Map();for(let j=0;j<base.length;j++)if(!r0.has(base[j]))r0.set(base[j],j);
+  const seen=new Set(),loops=[];for(const v0 of bn.keys()){if(seen.has(v0))continue;const L=[v0];seen.add(v0);let prev=-1,cur=v0;
+    for(let k=0;k<5000;k++){const nb=[...(bn.get(cur)||[])].filter(x=>x!==prev);const nx=nb.find(x=>!seen.has(x));if(nx==null)break;L.push(nx);seen.add(nx);prev=cur;cur=nx;}
+    if(L.length>=8){let per=0;for(let i=1;i<L.length;i++){const a=r0.get(L[i]),b=r0.get(L[i-1]);per+=Math.hypot(pa.getX(a)-pa.getX(b),pa.getY(a)-pa.getY(b),pa.getZ(a)-pa.getZ(b));}if(per>.25)loops.push(L);}}
+  const P=[],SI=[],SW=[],BS=[],I=[];const SEG=6;
+  for(const L of loops){const n=L.length,closed=bn.get(L[n-1])&&bn.get(L[n-1]).has(L[0]);const at=i=>{const j=r0.get(L[(i+n)%n]);return new THREE.Vector3(pa.getX(j),pa.getY(j),pa.getZ(j));};
+    const nm=i=>{const j=r0.get(L[(i+n)%n]);return new THREE.Vector3(na.getX(j),na.getY(j),na.getZ(j)).normalize();};
+    // posições suavizadas ao longo da borda (tira o zigue-zague)
+    let pts=L.map((_,i)=>at(i));for(let it=0;it<6;it++)pts=pts.map((p,i)=>{if(!closed&&(i===0||i===n-1))return p;const a=pts[(i-1+n)%n],b=pts[(i+1)%n];return p.clone().multiplyScalar(.5).addScaledVector(a,.25).addScaledVector(b,.25);});
+    const v0=P.length/3;
+    for(let i=0;i<n;i++){const p=pts[i],N=nm(i);const T=pts[(i+1)%n].clone().sub(pts[(i-1+n)%n]).normalize();const B=new THREE.Vector3().crossVectors(T,N).normalize();const N2=new THREE.Vector3().crossVectors(B,T).normalize();
+      const b=L[i];const c=p.clone().addScaledVector(N2,rad*outK);
+      for(let k=0;k<SEG;k++){const a=k/SEG*Math.PI*2;const q=c.clone().addScaledVector(N2,Math.cos(a)*rad*.8).addScaledVector(B,Math.sin(a)*rad*1.25);P.push(q.x,q.y,q.z);
+        for(let w=0;w<4;w++){SI.push(D.SI[b*4+w]);SW.push(D.SW[b*4+w]/255);}BS.push(b);}}
+    const segs=closed?n:n-1;for(let i=0;i<segs;i++){const a=v0+i*SEG,b2=v0+((i+1)%n)*SEG;for(let k=0;k<SEG;k++){const k2=(k+1)%SEG;I.push(a+k,b2+k,a+k2,a+k2,b2+k,b2+k2);}}}
+  if(!P.length)return null;const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));G2.setAttribute('skinWeight',new THREE.Float32BufferAttribute(SW,4));
+  G2.setIndex(I);G2.computeVertexNormals();G2.userData.base=new Int32Array(BS);return G2;}
+
 /* ----------------------------------------------------------- roupas */
 function colsFor(k,c){return k==='top'?[c.topC,c.topC2||'#1d2a3a',c.topC3||'#d8d0c0']:k==='bottom'?[c.botC]:k==='skirt'?(c.top==='vestido'?[c.topC,c.topC2||'#f2e6c8']:[c.botC]):[c.shoeC,'#2a2622','#dcd6c8'];}
 function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;const out=[];const hidden=new Float32Array(D.nv);// quanto cada vértice base está coberto
@@ -223,9 +262,24 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
       if(c.top==='regata'){if(wa>.35)return 0;if(Math.abs(V[b*3])>.13&&y>.38)return 0;}
       else{if(wa>0&&tArm(b)<sleeve)w+=wa;if(sleeve>1){w+=wa+wf*(tFore(b)<.96?1:0);}}
       return w>.5?1:0;};
-    const off=c.top==='moletom'?.013:c.top==='camisa'?.01:.0095;
-    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?45:40,smoothK:.7,minK:b=>V[b*3+1]>neckY-.035?.6:.05,maxDrift:b=>V[b*3+1]>neckY-.08?.004:.02,edgeSmooth:90});
-    if(g)parts.push(['top',g,KIND[c.top]||0,colsFor('top',c)]);
+    const off=c.top==='moletom'?.012:c.top==='camisa'?.009:.0075;
+    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?34:28,smoothK:.65,minK:b=>V[b*3+1]>neckY-.035?.6:(V[b*3+1]<neckY-.06&&V[b*3+1]>neckY-.36&&V[b*3+2]>-.06?-3:.05),maxDrift:b=>V[b*3+1]>neckY-.08?.004:.02,edgeSmooth:90,close:8});
+    if(g){// alisa o peito: o tecido não marca mamilos nem costelas
+      const pa=g.attributes.position,ix=g.index.array,bs=g.userData.base,n=pa.count;const sel=new Uint8Array(n);for(let j=0;j<n;j++){const b=bs[j];const y=V[b*3+1];if(y<neckY-.07&&y>neckY-.42&&V[b*3+2]>-.06)sel[j]=1;}
+      const pos=pa.array,nb=Array.from({length:n},()=>new Set());for(let i=0;i<ix.length;i+=3)for(let e=0;e<3;e++){nb[ix[i+e]].add(ix[i+(e+1)%3]);nb[ix[i+(e+1)%3]].add(ix[i+e]);}
+      const byB=new Map();for(let j=0;j<n;j++){if(!byB.has(bs[j]))byB.set(bs[j],[]);byB.get(bs[j]).push(j);}for(const l of byB.values())if(l.length>1){const u=new Set();for(const j of l)for(const x of nb[j])u.add(x);for(const j of l)nb[j]=u;}
+      for(let it=0;it<30;it++){const t2=new Float32Array(pos);for(let j=0;j<n;j++){if(!sel[j])continue;let x=0,y=0,z=0;for(const q of nb[j]){x+=pos[q*3];y+=pos[q*3+1];z+=pos[q*3+2];}const c=nb[j].size;if(!c)continue;t2[j*3]=pos[j*3]*.4+x/c*.6;t2[j*3+1]=pos[j*3+1]*.4+y/c*.6;t2[j*3+2]=pos[j*3+2]*.4+z/c*.6;}
+        for(const l of byB.values()){const j0=l[0];for(const j of l){t2[j*3]=t2[j0*3];t2[j*3+1]=t2[j0*3+1];t2[j*3+2]=t2[j0*3+2];}}pos.set(t2);}
+      // garante que o tecido fica por fora da pele
+      for(let j=0;j<n;j++){if(!sel[j])continue;const b=bs[j],N=person.N;const d=(pos[j*3]-P[b*3])*N[b*3]+(pos[j*3+1]-P[b*3+1])*N[b*3+1]+(pos[j*3+2]-P[b*3+2])*N[b*3+2];const mn=-.02;if(d<mn){pos[j*3]+=N[b*3]*(mn-d);pos[j*3+1]+=N[b*3+1]*(mn-d);pos[j*3+2]+=N[b*3+2]*(mn-d);}}
+      // pesos dos ossos também suavizados no peito (senão o mamilo se mexe diferente na pose e marca o tecido)
+      {const si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array;let W=Array.from({length:n},(_,j)=>{const m=new Map();for(let w=0;w<4;w++)if(sw[j*4+w]>0)m.set(si[j*4+w],(m.get(si[j*4+w])||0)+sw[j*4+w]);return m;});
+        for(let it=0;it<12;it++){W=W.map((m,j)=>{if(!sel[j])return m;const r=new Map();for(const [k,v] of m)r.set(k,v*.4);const c=nb[j].size;for(const q of nb[j])for(const [k,v] of W[q])r.set(k,(r.get(k)||0)+v*.6/c);return r;});}
+        for(let j=0;j<n;j++){if(!sel[j])continue;const a=[...W[j]].sort((x,y)=>y[1]-x[1]).slice(0,4);const t=a.reduce((s,x)=>s+x[1],0)||1;for(let w=0;w<4;w++){si[j*4+w]=a[w]?a[w][0]:0;sw[j*4+w]=a[w]?a[w][1]/t:0;}}
+        g.attributes.skinIndex.needsUpdate=true;g.attributes.skinWeight.needsUpdate=true;}
+      pa.needsUpdate=true;seamNormals(g);
+      parts.push(['top',g,KIND[c.top]||0,colsFor('top',c)]);}
+    if(g){const rg=ribFromEdges(g,c.top==='moletom'?.007:.0045,.6);if(rg)parts.push(['rib',rg,0,colsFor('top',c)]);}
     for(let b=0;b<D.nv;b++)if(mask(b))hidden[b]=1;
     if(g&&g.userData.edge)for(const b of g.userData.edge)if(V[b*3+1]<.5)hidden[b]=0;}
   // ---- parte de baixo
@@ -241,7 +295,8 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
   if(c.shoes&&c.shoes!=='descalco'){const boot=c.shoes==='bota';const mask=b=>{const wf=weightIn(footB,b);const wl=weightIn(legB,b);if(boot&&wl>0&&tLeg(b)>.62)return 1;return wf>.45?1:0;};
     const g=shell(person,'body',mask,boot?.006:.007,{smooth:4});if(g){parts.push(['shoes',g,KIND[c.shoes]??4,colsFor('shoes',c)]);}
     for(let b=0;b<D.nv;b++)if(mask(b))hidden[b]=1;}
-  for(const [k,g,kind,cols] of parts){const T=bakeCloth(g,kind,cols,innerWidth<800?512:1024);
+  for(const [k,g,kind,cols] of parts){if(k==='rib'){const col=lin(cols[0]).multiplyScalar(.78);const mat=new THREE.MeshStandardMaterial({color:col,roughness:.95,skinning:true});const m=new THREE.SkinnedMesh(g,mat);m.name='roupa-rib';m.userData.part='rib';out.push(m);continue;}
+    const T=bakeCloth(g,kind,cols,innerWidth<800?512:1024);
     const mat=new THREE.MeshStandardMaterial({map:T.c,bumpMap:T.d,bumpScale:.003,roughnessMap:T.d,roughness:1,skinning:true,side:THREE.DoubleSide});
     if(k==='shoes'){mat.onBeforeCompile=sh=>{}; }
     const m=new THREE.SkinnedMesh(g,mat);m.name='roupa-'+k;m.userData.rts=T.rts;m.userData.part=k;m.userData.kind=kind;m.userData.cols=cols.join();out.push(m);}
@@ -249,13 +304,20 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
 
 /* ----------------------------------------------------------- vestir */
 // troca só as cores (sem refazer malhas)
-HUM.recolorClothes=function(person,c){for(const m of person.extras||[]){const k=m.userData.part;if(!k)continue;const cols=colsFor(k,c);if(cols.join()===m.userData.cols)continue;
+HUM.recolorClothes=function(person,c){for(const m of person.extras||[]){const k=m.userData.part;if(!k)continue;if(k==='rib'){m.material.color.copy(lin(c.topC)).multiplyScalar(.78);continue;}const cols=colsFor(k,c);if(cols.join()===m.userData.cols)continue;
     const T=bakeCloth(m.geometry,m.userData.kind,cols,innerWidth<800?512:1024);(m.userData.rts||[]).forEach(r=>r.dispose());m.material.map=T.c;m.material.bumpMap=T.d;m.material.roughnessMap=T.d;m.material.needsUpdate=true;m.userData.rts=T.rts;m.userData.cols=cols.join();}};
 HUM.recolorHair=function(person,c){const col=lin(c.hairC);for(const m of person.extras||[])if(m.name==='hair'||m.name==='haircap'||m.name==='beard'||(m.parent===person.LB.Head&&m.material&&m.material.color))m.material.color.copy(col);};
 // forma nova: desloca roupas/barba pelo mesmo tanto que a pele andou; cabelo acompanha a escala
 HUM.reshapeExtras=function(person,Pold,sOld){const P=person.P;for(const m of person.extras||[]){const g=m.geometry,b=g&&g.userData&&g.userData.base;
     if(m.parent===person.LB.Head){m.scale.multiplyScalar(person.scale/sOld);continue;}
-    if(b){const pa=g.attributes.position;for(let j=0;j<b.length;j++){const o=b[j]*3;pa.setXYZ(j,pa.getX(j)+P[o]-Pold[o],pa.getY(j)+P[o+1]-Pold[o+1],pa.getZ(j)+P[o+2]-Pold[o+2]);}pa.needsUpdate=true;g.computeVertexNormals();}}};
+    if(b){const pa=g.attributes.position;const n=b.length;let dl=new Float32Array(n*3);for(let j=0;j<n;j++){const o=b[j]*3;dl[j*3]=P[o]-Pold[o];dl[j*3+1]=P[o+1]-Pold[o+1];dl[j*3+2]=P[o+2]-Pold[o+2];}
+      // a roupa acompanha a forma geral do corpo, não os detalhes pequenos (mamilos, costelas): suaviza o deslocamento
+      const ix=g.index&&m.userData.part&&m.userData.part!=='rib'?g.index.array:null;
+      if(ix){const E=g.userData.edge;const pin=new Uint8Array(n);if(E)for(let j=0;j<n;j++)if(E.has(b[j]))pin[j]=1;
+        const sum=new Float32Array(n*3),cnt=new Float32Array(n);
+        for(let it=0;it<12;it++){sum.fill(0);cnt.fill(0);for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=ix[t+e],c=ix[t+(e+1)%3];for(let k=0;k<3;k++){sum[a*3+k]+=dl[c*3+k];sum[c*3+k]+=dl[a*3+k];}cnt[a]++;cnt[c]++;}
+          const nd=new Float32Array(dl);for(let j=0;j<n;j++)if(cnt[j]&&!pin[j])for(let k=0;k<3;k++)nd[j*3+k]=dl[j*3+k]*.4+sum[j*3+k]/cnt[j]*.6;dl=nd;}}
+      for(let j=0;j<n;j++)pa.setXYZ(j,pa.getX(j)+dl[j*3],pa.getY(j)+dl[j*3+1],pa.getZ(j)+dl[j*3+2]);pa.needsUpdate=true;if(m.userData.part&&m.userData.part!=='rib')seamNormals(g);else g.computeVertexNormals();}}};
 HUM.dress=function(person,c){
   // limpa o que havia
   for(const o of person.extras||[]){o.parent&&o.parent.remove(o);o.geometry&&o.geometry.dispose();if(o.userData.rts)o.userData.rts.forEach(r=>r.dispose());}

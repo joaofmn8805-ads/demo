@@ -57,15 +57,27 @@ function macroW(v){return v<.5?{min:1-v*2,average:v*2,max:0}:{min:0,average:2-v*
 function addT(P,key,w,sc){if(!w)return;const t=D.T[key];if(!t)return;const q=D.qs*w*(sc||1);const I=t.i,Dd=t.d;for(let k=0;k<I.length;k++){const o=I[k]*3;P[o]+=Dd[k*3]*q;P[o+1]+=Dd[k*3+1]*q;P[o+2]+=Dd[k*3+2]*q;}}
 function morphPositions(c){
   const P=new Float32Array(D.baseV);c=Object.assign({},c,{fat:Math.min(c.fat??.18,.3)});const g=Math.max(0,Math.min(1,c.sex));
-  const MW=macroW(c.musc),WW=macroW(c.fat);const es=(c.af+c.as+c.ca)||1;
+  const MW=macroW(Math.min(c.musc,.7)),WW=macroW(c.fat);const es=(c.af+c.as+c.ca)||1;
   for(const [gn,gw] of [['female',1-g],['male',g]]){if(!gw)continue;
     for(const mu in MW)for(const we in WW)addT(P,`universal-${gn}-young-${mu}muscle-${we}weight`,gw*MW[mu]*WW[we]);
     addT(P,`african-${gn}-young`,gw*c.af/es);addT(P,`asian-${gn}-young`,gw*c.as/es);addT(P,`caucasian-${gn}-young`,gw*c.ca/es);}
-  const fem=1-g;const cup=c.cup*2-1,firm=c.firm*2-1;
+  const fem=1-g;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const cup=cl(c.cup,.15,.7)*2-1,firm=cl(c.firm,.3,.85)*2-1;
   if(cup<0)addT(P,'breast-mincup-averagefirmness',-cup*fem);else addT(P,'breast-maxcup-averagefirmness',cup*fem);
   if(firm<0)addT(P,'breast-averagecup-minfirmness',-firm*fem);else addT(P,'breast-averagecup-maxfirmness',firm*fem);
-  for(const k in c.s){const v=c.s[k];if(!v)continue;if(v>0)addT(P,k+'|+',v);else addT(P,k+'|-',-v);}
-  return P;}
+  for(const k in c.s){const v=Math.max(-.45,Math.min(.5,c.s[k]||0));if(!v)continue;if(v>0)addT(P,k+'|+',v);else addT(P,k+'|-',-v);}
+  noNipples(P);return P;}
+/* sem mamilos: alisa a ponta do peito (corpo neutro, e a roupa não marca) */
+let _nip=null;
+function noNipples(P){const V=D.baseV;
+  if(!_nip){const G=D.G.body;const adj=new Map();const add=(a,b)=>{if(a===b)return;if(!adj.has(a))adj.set(a,new Set());adj.get(a).add(b);};
+    for(let t=0;t<G.i.length;t+=3){const a=G.v[G.i[t]],b=G.v[G.i[t+1]],c=G.v[G.i[t+2]];add(a,b);add(a,c);add(b,a);add(b,c);add(c,a);add(c,b);}
+    const sel=[];// as duas regiões em volta do ponto mais saliente de cada lado do peito
+    for(const sg of [1,-1]){let best=-1,bz=-1e9;for(const v of adj.keys()){const x=V[v*3]*sg,y=V[v*3+1],z=V[v*3+2];if(x>.05&&x<.16&&y>.22&&y<.4&&z>bz){bz=z;best=v;}}
+      if(best<0)continue;const cx=V[best*3],cy=V[best*3+1],cz=V[best*3+2];
+      for(const v of adj.keys()){const d=Math.hypot(V[v*3]-cx,V[v*3+1]-cy,V[v*3+2]-cz);if(d<.04)sel.push([v,d<.022?1:1-(d-.022)/.018]);}}
+    _nip={sel,adj:new Map(sel.map(([v])=>[v,[...adj.get(v)]]))};}
+  const {sel,adj}=_nip;for(let it=0;it<30;it++){const nw=sel.map(([v,w])=>{const nb=adj.get(v);let x=0,y=0,z=0;for(const q of nb){x+=P[q*3];y+=P[q*3+1];z+=P[q*3+2];}const k=.6*w,c=nb.length;return [v,P[v*3]*(1-k)+x/c*k,P[v*3+1]*(1-k)+y/c*k,P[v*3+2]*(1-k)+z/c*k];});
+    for(const [v,x,y,z] of nw){P[v*3]=x;P[v*3+1]=y;P[v*3+2]=z;}}}
 function jointPos(P,list,out){out.set(0,0,0);for(const i of list){out.x+=P[i*3];out.y+=P[i*3+1];out.z+=P[i*3+2];}return out.multiplyScalar(1/list.length);}
 
 /* ------------------------------------------------------------ normais por vértice base (sem costura de UV) */

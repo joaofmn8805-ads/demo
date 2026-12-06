@@ -107,7 +107,7 @@ body.touch #prompt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 .choice{width:min(460px,100%);background:#17120d;border:1px solid var(--line);border-radius:8px;padding:16px 18px;box-shadow:0 24px 60px #000}
 .choice p{margin:0 0 12px;font:17px/1.45 Spectral,serif}.choice .btn{display:block;width:100%;margin-top:7px;text-align:left}
 .rad{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(#4a3424,#2a1c12);border:2px solid #1a110a;border-radius:14px;padding:16px 18px;box-shadow:0 24px 60px #000}
-.rad h3{margin:0;font:600 20px Spectral,serif}.rad .now{margin:6px 0 12px;padding:8px 10px;background:#1a1208;border-radius:6px;color:#ffcf7a;font:600 14px "Archivo Narrow";box-shadow:inset 0 0 14px rgba(255,160,40,.25)}
+.rad .rcred{margin:4px 0 10px;font:13px/1.35 "Archivo Narrow";color:#c9b08a}.rad h3{margin:0;font:600 20px Spectral,serif}.rad .now{margin:6px 0 12px;padding:8px 10px;background:#1a1208;border-radius:6px;color:#ffcf7a;font:600 14px "Archivo Narrow";box-shadow:inset 0 0 14px rgba(255,160,40,.25)}
 .rad .stn{display:block;width:100%;text-align:left;background:#2c1f14;border:1px solid #5a4230;color:var(--bone);padding:8px 10px;margin-bottom:6px;border-radius:5px;cursor:pointer;font:15px Spectral,serif}
 .rad .stn.sel{border-color:var(--amber);background:#3a2816}.rad .stn small{display:block;color:var(--muted);font:13px "Archivo Narrow"}.rad .stn b{color:var(--amber);font:600 13px "Archivo Narrow";margin-right:6px}
 .rad .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.rad input[type=range]{flex:1;accent-color:#ffb35c}
@@ -235,7 +235,7 @@ body.dreaming #prompt,body.dreaming #marks,body.dreaming #pcHint,body.dreaming #
 <div id="mDiary" class="modal" hidden><div class="book"><h3 id="dTitle">Caderno</h3><div id="dBody"></div><div class="nav"><button class="btn" id="dPrev">Página anterior</button><button class="btn" id="dNext">Próxima página</button></div></div></div>
 <div id="mCode" class="modal" hidden><div class="code"><h3>Cadeado da gaveta</h3><p>Três números.</p><div id="cdW"></div><div id="cdMsg"></div><button class="btn" id="cdTry">Tentar abrir</button> <button class="btn" id="cdClose">Largar</button></div></div>
 <div id="mChoice" class="modal" hidden><div class="choice"><p id="chText"></p><div id="chOpts"></div></div></div>
-<div id="mRadio" class="modal" hidden><div class="rad"><h3>Rádio</h3><div class="now" id="rNow"></div><div id="rList"></div><div class="row"><span style="font:600 13px Archivo Narrow">Volume</span><input type="range" id="rVol" min="0" max="100"><button class="btn" id="rPow">Desligar</button><button class="btn" id="rClose">Fechar</button></div></div></div>
+<div id="mRadio" class="modal" hidden><div class="rad"><h3>Rádio</h3><div class="now" id="rNow"></div><div id="rList"></div><p class="rcred">Gravações reais de 1914 a 1955, em domínio público no Brasil (digitalizações de discos 78 rpm e LP via Internet Archive).</p><div class="row" style="flex-wrap:wrap;gap:6px"><span style="font:600 13px Archivo Narrow">Volume</span><input type="range" id="rVol" min="0" max="100"><button class="btn" id="rNext">Próxima</button><button class="btn" id="rPow">Desligar</button><button class="btn" id="rClose">Fechar</button></div></div></div>
 <div id="mBag" class="modal" hidden><div class="bag"><h3>Mochila</h3><p id="bagSub"></p><div class="bvit" id="bagVit"></div><div class="bgrid" id="bagList"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="bagClose">Fechar a mochila</button></div></div></div>
 <div id="mShelf" class="modal" hidden><div class="shelf"><h3>Estante</h3><p>Os livros estão inchados de umidade. Alguns ainda dá para abrir.</p><div id="sList"></div><div style="text-align:right;margin-top:10px"><button class="btn" id="sClose">Afastar-se</button></div></div></div>
 <div id="mBreak" class="modal" hidden><div class="bkbox"><h3>Quadro de luz · 507</h3><p id="bkHint"></p><div id="bkRow" class="bkrow"></div><div style="text-align:right;margin-top:14px"><button class="btn" id="bkClose">Fechar a tampa</button></div></div></div>
@@ -1421,6 +1421,7 @@ function fpTick(dt){if(!fpA)return;const a=fpA,s=a.cur;a.t+=dt;const k=Math.min(
  if(s.g1){S.x=s.g0[0]+(s.g1[0]-s.g0[0])*e;S.z=s.g0[1]+(s.g1[1]-s.g0[1])*e;}
  if(s.look){S.rot=s.r0+(s.r1-s.r0)*e;S.pitch=s.pt0+(s.pt1-s.pt0)*e;fpCam(false);}
  const P0=POSE[s.pose]||{};const F=s.F||P0.F,N=s.N||P0.N;
+ if(s.pose==='hold'){const H=holdTarget();fpHand.quaternion.copy(s.q0).slerp(H.q,e);fpHand.position.copy(s.p0).lerp(H.p,e);const c=s.curl??.32;fpHand.userData.curl(s.c0+(c-s.c0)*e,0);fpHand.userData.c=s.c0+(c-s.c0)*e;if(k>=1)fpNext();return;}
  if(F){let qT;const nat=PERSON&&s.at&&!s.F&&(s.pose==='reach'||s.pose==='pinch'||s.pose==='plug');
    if(nat){// mão segue a direção do braço (ombro -> alvo): dedos para frente, palma para baixo (pegar) ou de lado (encaixar o plugue)
      if(!s.qN){LB.RightArm.updateWorldMatrix(true,false);const sh=LB.RightArm.getWorldPosition(new THREE.Vector3());const d=new THREE.Vector3(...s.at).sub(sh).normalize();
@@ -1483,8 +1484,13 @@ function phoneClose(silent){if(phoneBusy)return;$('#mPhone').hidden=true;phoneBu
  const fin=()=>{phoneBusy=false;fpPhone.visible=false;if(VIEW!=='fp'){fpRig.visible=false;fpHolding=false;}if(!silent)afterPhone();};
  if(VIEW==='fp'){fpHolding=false;fpPlay([{pose:'holdLow',d:.35},{pose:'rest',d:.4}],fin);}
  else if(tpA){S.phase='anim';ui();tpA.dir=-1;tpA.t=0;tpA.hold=false;tpA.onEnd=fin;tpCamFrom={p:cam.position.clone(),q:cam.quaternion.clone()};const k0=camKey;camKey='';pickCam();tpCamFrom.p0=tpCamFrom.p;const fixed={p:cam.position.clone(),q:cam.quaternion.clone()};cam.position.copy(tpCamFrom.p);cam.quaternion.copy(tpCamFrom.q);tpCamFrom=fixed;}else fin();}
-function fpHoldTick(){if(!fpHolding||fpA)return;fpRig.visible=true;const t=performance.now()/1000;const qW=cam.quaternion.clone().multiply(basisQ(POSE.hold.F,POSE.hold.N));fpHand.quaternion.copy(qW);
- const at=cam.localToWorld(new THREE.Vector3(POSE.hold.cam[0]+Math.sin(t*.9)*.0012,POSE.hold.cam[1]+Math.sin(t*1.3)*.0012,POSE.hold.cam[2]));fpHand.position.copy(gripToWrist(at,qW));fpHand.userData.wrap();}
+// celular aberto: fica reto de frente para a câmera e grande (a tela HTML encaixa certinho, sem vazar); a mão segura por trás
+const _phM=new THREE.Matrix4(),_phI=new THREE.Matrix4(),_phT=new THREE.Matrix4(),_phP=new THREE.Vector3(),_phQ=new THREE.Quaternion(),_phS=new THREE.Vector3();
+function holdTarget(){const fill=innerHeight>innerWidth?.7:.74;const dist=PHH/(2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*fill);
+  const w=PHW/(2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.aspect);const dd=Math.max(dist,w/.9);
+  cam.updateMatrixWorld(true);_phT.compose(cam.localToWorld(_phP.set(0,-.004,-dd)),cam.quaternion,_phS.set(1,1,1));
+  fpPhone.updateMatrix();_phI.copy(fpPhone.matrix).invert();_phM.multiplyMatrices(_phT,_phI);const p=new THREE.Vector3(),q=new THREE.Quaternion();_phM.decompose(p,q,_phS);return {p,q};}
+function fpHoldTick(){if(!fpHolding||fpA)return;fpRig.visible=true;const H=holdTarget();fpHand.position.copy(H.p);fpHand.quaternion.copy(H.q);fpHand.userData.wrap();}
 let scrAcc=0;
 function handsTick(dt){if(VIEW!=='fp'&&!fpA&&!tpA){fpHolding=false;fpRig.visible=false;}fpTick(dt);fpHoldTick();tpPhoneTick(dt);tpHold();placePhoneUI();scrAcc+=dt;if(scrAcc>1){scrAcc=0;if(deskPhone.visible&&S.room==='quarto'&&!fpPhone.visible&&!tpPhone.visible)drawScreen('charge');else if(scrMode==='lock')drawScreen('lock');}}
 
@@ -1713,7 +1719,7 @@ function bodyFP(on){FPON=on;if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D(
       for(let t=0;t<keep.length;t+=3)if(okL(keep[t])&&okL(keep[t+1])&&okL(keep[t+2]))keepL.push(keep[t],keep[t+1],keep[t+2]);u.fpIdxLie=new THREE.BufferAttribute(si.count>65535?new Uint32Array(keepL):new Uint16Array(keepL),1);}
     if(skinned)(Array.isArray(o.material)?o.material:[o.material]).forEach(fpClipMat);
     const ob=o.onBeforeRender,oa=o.onAfterRender;
-    o.onBeforeRender=function(r,sc,c,geo,mat,grp){const fp=FPON&&c===cam;FPU.on.value=fp?1:0;if(fp){FPU.c.value.copy(cam.position);FPU.r.value=!SEAT?.2:SEAT.kind==='lie'?.24:.22;}
+    o.onBeforeRender=function(r,sc,c,geo,mat,grp){const fp=FPON&&c===cam;FPU.on.value=fp?1:0;if(fp){FPU.c.value.copy(cam.position);FPU.r.value=(fpHolding||fpA)?.05:!SEAT?.2:SEAT.kind==='lie'?.24:.22;}
       if(skinned){const u=this.geometry.userData;if(u.fpIdx&&(this.geometry.index===u.fullIdx||this.geometry.index===u.fpIdx||this.geometry.index===u.fpIdxLie))this.geometry.setIndex(fp?(SEAT&&SEAT.kind==='lie'?u.fpIdxLie:u.fpIdx):u.fullIdx);}
       else if(c===cam||c&&c.isPerspectiveCamera&&!c.isShadow){const m=this.material;if(m&&!Array.isArray(m)){if(m.userData.dw==null)m.userData.dw=m.depthWrite;m.colorWrite=!fp;m.depthWrite=fp?false:m.userData.dw;}}
       if(ob)ob.call(this,r,sc,c,geo,mat,grp);};
@@ -1820,16 +1826,17 @@ const INSDO={rafaKey:()=>{S.f.keyHint=1;},rafaCode:()=>{S.f.codeHint=1;}};
 function choose(text,opts){$('#chText').innerHTML=text;const o=$('#chOpts');o.innerHTML='';for(const [l,f] of opts){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{$('#mChoice').hidden=true;sfx('soft');if(f)f();};o.append(b);}$('#mChoice').hidden=false;if(document.pointerLockElement)document.exitPointerLock();}
 const radioPower=()=>power()&&!!S.bk.sala&&!!S.f.radioPlug;
 const fanOn=()=>power()&&!!S.bk.sala&&S.f.fanPlug!==0;
-function radioSync(){const R=window.RADIO;if(!R)return;const want=!!(S.radio&&S.radio.on&&radioPower())&&S.phase!=='dead';if(want&&!R.on){const a=ac();if(a){R.st=S.radio.st||0;R.setVol(S.radio.vol??.7);R.turnOn(a);}}else if(!want&&R.on)R.turnOff();}
+function radioSync(){const R=window.RADIO;if(!R)return;const want=!!(S.radio&&S.radio.on&&radioPower())&&S.phase!=='dead';if(want&&!R.on){const a=ac();if(a){R.st=Math.min(R.STATIONS.length-1,S.radio.st||0);R.setVol(S.radio.vol??.7);R.turnOn(a);}}else if(!want&&R.on)R.turnOff();}
 function radioPlace(){const R=window.RADIO;if(!R||!R.on)return;if(S.room==='sala'){const d=Math.hypot(S.x-5.92,S.z-.7);R.place(Math.max(.35,Math.min(1,1.6/(d+.6))),false);}else R.place(S.room==='corredor'?.12:.3,true);}
 function openRadio(){S.radio=S.radio||{on:0,st:0,vol:.7};if(!S.radio.on){S.radio.on=1;radioSync();toast('O rádio esquenta e começa a chiar.');}$('#mRadio').hidden=false;renderRadio();if(document.pointerLockElement)document.exitPointerLock();}
-function renderRadio(){const R=window.RADIO;const st=R.STATIONS;$('#rNow').textContent=S.radio.on?`${st[R.st].f} · ${st[R.st].n} — tocando: ${R.now()} (instrumental)`:'Desligado';
+function renderRadio(){const R=window.RADIO;const st=R.STATIONS;const sg=R.song();$('#rNow').textContent=S.radio.on?`${st[R.st].f} · ${st[R.st].n} — tocando: ${R.now()}`+(sg?` (${sg.c}${sg.y?', '+sg.y:''})`:''):'Desligado';
   $('#rList').innerHTML=st.map((x,i)=>`<button class="stn ${S.radio.on&&i===R.st?'sel':''}" data-i="${i}"><b>${x.f}</b>${x.n}<small>${x.d}</small></button>`).join('');
   $('#rList').querySelectorAll('.stn').forEach(b=>b.onclick=()=>{S.radio.st=+b.dataset.i;if(!S.radio.on){S.radio.on=1;radioSync();}R.tune(S.radio.st);sfx('click');renderRadio();});
   $('#rVol').value=Math.round((S.radio.vol??.7)*100);$('#rPow').textContent=S.radio.on?'Desligar':'Ligar';}
 $('#rVol').oninput=e=>{S.radio.vol=e.target.value/100;window.RADIO.setVol(S.radio.vol);};
 $('#rPow').onclick=()=>{S.radio.on=S.radio.on?0:1;radioSync();sfx('click');renderRadio();};
 $('#rClose').onclick=()=>{$('#mRadio').hidden=true;};
+$('#rNext').onclick=()=>{if(S.radio&&S.radio.on){window.RADIO.next();sfx('click');}};
 if(window.RADIO)window.RADIO.listeners.push(()=>{if(!$('#mRadio').hidden)renderRadio();});
 function plugState(){if(!SALA.plugs)return;const fp=S.f.fanPlug!==0,rp=!!S.f.radioPlug;SALA.plugs.fan.forEach(o=>o.visible=fp);SALA.plugs.radio.forEach(o=>o.visible=rp);SALA.plugs.loose.forEach(o=>o.visible=!rp);}
 
@@ -2191,14 +2198,14 @@ function renderCreate(){const L=CH.look;
   let h=`<div class="ctabs">${tabs.map(([k,l])=>`<button type="button" data-t="${k}" class="${CTAB===k?'on':''}">${l}</button>`).join('')}</div>`;
   if(CTAB==='corpo'){const sx=lookSex();
     h+=`<div class="cacts"><button type="button" data-a="m">Base masculina</button><button type="button" data-a="f">Base feminina</button><button type="button" data-a="rnd">Aleatório</button></div>`;
-    h+=cf('Corpo',rng('sex','Feminino ↔ masculino',0,1)+rng('height','Altura',1.45,2.0,.005)+rng('musc','Músculo',0,1)+(L.sex<.75?rng('cup','Seios',0,1)+rng('firm','Firmeza dos seios',0,1):''));
+    h+=cf('Corpo',rng('sex','Feminino ↔ masculino',0,1)+rng('height','Altura',1.55,1.92,.005)+rng('musc','Músculo',0,.7)+(L.sex<.75?rng('cup','Seios',.15,.7):''));
     h+=cf('Ascendência',rng('af','Africana',0,1)+rng('as','Asiática',0,1)+rng('ca','Europeia',0,1));
-    for(const [g,list] of HUM.SLIDERS.slice(7))h+=`<details class="grp"><summary>${g}</summary>${list.filter(([k])=>!HUM.FAT_KEYS(k)).map(([k,l,one])=>rng('s.'+k,l,one?0:-1,1)).join('')}</details>`;
+    for(const [g,list] of HUM.SLIDERS.slice(7))h+=`<details class="grp"><summary>${g}</summary>${list.filter(([k])=>!HUM.FAT_KEYS(k)).map(([k,l,one])=>rng('s.'+k,l,one?0:-.45,one?.5:.45)).join('')}</details>`;
     h+=`<p class="sub" id="cH" style="margin-top:8px">${L.height.toFixed(2).replace('.',',')} m</p>`;}
   else if(CTAB==='rosto'){const sx=lookSex();
     h+=cf('Rosto pronto',`<div class="faces" data-sx="${sx}">${FACES[sx].map(([n],i)=>`<button type="button" data-f="${i}" class="${L.face===sx+i?'on':''}">${n}</button>`).join('')}</div>`);
     h+=cf('Olhos',col('eyeC',PAL.eye));
-    for(const [g,list] of HUM.SLIDERS.slice(0,7))h+=`<details class="grp"${g==='Olhos'||g==='Nariz'?' open':''}><summary>${g}</summary>${list.filter(([k])=>!HUM.FAT_KEYS(k)).map(([k,l,one])=>rng('s.'+k,l,one?0:-1,1)).join('')}</details>`;}
+    for(const [g,list] of HUM.SLIDERS.slice(0,7))h+=`<details class="grp"${g==='Olhos'||g==='Nariz'?' open':''}><summary>${g}</summary>${list.filter(([k])=>!HUM.FAT_KEYS(k)).map(([k,l,one])=>rng('s.'+k,l,one?0:-.45,one?.5:.45)).join('')}</details>`;}
   else if(CTAB==='pele'){
     h+=cf('Tom de pele',col('skin',PAL.skin));
     h+=cf('Detalhes',rng('freckles','Sardas',0,1)+rng('blush','Rubor',0,1,.01,.35));
