@@ -67,6 +67,12 @@ class Animator{
     // filhos mapeados mantêm a orientação de mundo da captura; filhos não mapeados seguem
     for(let c=0;c<LB.length;c++)if(this.parent[c]===i){if(this.jidx[c]>=0)LB[c].quaternion.copy(_q2.copy(this.W[i]).invert().multiply(this.W[c]));else this.W[c].copy(this.W[i]);}}
 }
+// segura os braços perto do corpo (a captura de corrida abre demais os braços para o lado)
+Animator.prototype.tameArms=function(maxA,w=1){const n=this.names,P=this.fk();const sp=P[n.indexOf('Spine1')]||P[n.indexOf('Spine')];
+  for(const sd of ['Left','Right']){const iA=n.indexOf(sd+'Arm'),iF=n.indexOf(sd+'ForeArm');if(iA<0||iF<0)continue;const P2=this.fk();
+    const sg=Math.sign(P2[iA].x-sp.x)||1;const d=P2[iF].clone().sub(P2[iA]).normalize();const l=d.x*sg,dn=-d.y;const phi=Math.atan2(l,dn);if(phi<=maxA)continue;
+    const r=Math.hypot(l,dn),ph2=phi+(maxA-phi)*w;const t=new THREE.Vector3(r*Math.sin(ph2)*sg,-r*Math.cos(ph2),d.z).normalize();
+    const ax=new THREE.Vector3().crossVectors(d,t);if(ax.lengthSq()<1e-8)continue;ax.normalize();this.addWorld(sd+'Arm',ax,d.angleTo(t));}};
 // posições (espaço da raiz) por cinemática direta a partir das rotações de mundo
 Animator.prototype.fk=function(){const LB=this.p.bones,W=this.W;this._P=this._P||LB.map(()=>new THREE.Vector3());const P=this._P;
   for(let i=0;i<LB.length;i++){const par=this.parent[i];if(par<0)P[i].copy(LB[i].position);else P[i].copy(LB[i].position).applyQuaternion(W[par]).add(P[par]);}return P;};

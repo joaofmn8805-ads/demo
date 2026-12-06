@@ -100,6 +100,25 @@ body.touch #prompt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 .book .btn{background:#d9cdb0;color:#2b2418;border-color:#9a8a66}
 .blur{filter:blur(.4px)}
 /* shelf */
+.code{width:min(360px,100%);background:linear-gradient(#5a5048,#2e2824);border:2px solid #1a1410;border-radius:10px;padding:16px 18px;text-align:center;box-shadow:0 24px 60px #000}
+.code h3{margin:0 0 4px;font:600 19px Spectral,serif}.code p{margin:0 0 10px;color:var(--muted);font-size:14px}
+#cdW{display:flex;gap:12px;justify-content:center;margin:6px 0 12px}.wh{display:flex;flex-direction:column;align-items:center;gap:4px}.wh b{font:600 34px "Archivo Narrow";background:#c8a24a;color:#2a1c08;width:52px;border-radius:6px;padding:4px 0;box-shadow:inset 0 -6px 10px rgba(0,0,0,.35)}
+.wh button{width:52px;height:38px;border-radius:6px;border:1px solid #6b5a44;background:#241e18;color:var(--bone);font-size:16px;cursor:pointer}#cdMsg{min-height:20px;color:#e88;font:600 14px "Archivo Narrow"}
+.choice{width:min(460px,100%);background:#17120d;border:1px solid var(--line);border-radius:8px;padding:16px 18px;box-shadow:0 24px 60px #000}
+.choice p{margin:0 0 12px;font:17px/1.45 Spectral,serif}.choice .btn{display:block;width:100%;margin-top:7px;text-align:left}
+.rad{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(#4a3424,#2a1c12);border:2px solid #1a110a;border-radius:14px;padding:16px 18px;box-shadow:0 24px 60px #000}
+.rad h3{margin:0;font:600 20px Spectral,serif}.rad .now{margin:6px 0 12px;padding:8px 10px;background:#1a1208;border-radius:6px;color:#ffcf7a;font:600 14px "Archivo Narrow";box-shadow:inset 0 0 14px rgba(255,160,40,.25)}
+.rad .stn{display:block;width:100%;text-align:left;background:#2c1f14;border:1px solid #5a4230;color:var(--bone);padding:8px 10px;margin-bottom:6px;border-radius:5px;cursor:pointer;font:15px Spectral,serif}
+.rad .stn.sel{border-color:var(--amber);background:#3a2816}.rad .stn small{display:block;color:var(--muted);font:13px "Archivo Narrow"}.rad .stn b{color:var(--amber);font:600 13px "Archivo Narrow";margin-right:6px}
+.rad .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.rad input[type=range]{flex:1;accent-color:#ffb35c}
+.bag{width:min(600px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:linear-gradient(#2a2119,#17120d);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 24px 60px #000}
+.bag h3{margin:0 0 2px;font:600 20px Spectral,serif}.bag>p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bit{background:#211a13;border:1px solid #3a2f24;border-radius:6px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+.bit b{font:600 15px Spectral,serif}.bit small{color:var(--muted);font:13px/1.35 "Archivo Narrow"}.bit .q{color:var(--amber);font:600 12px "Archivo Narrow"}
+.bit .btn{min-height:34px;padding:5px 10px;margin-top:4px;font-size:14px}
+.bvit{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;font:600 13px "Archivo Narrow";color:var(--muted)}
+#bBag{right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .shelf{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#17120d;border:1px solid var(--line);border-radius:6px;padding:16px 18px}
 .shelf h3{margin:0 0 4px;font:600 20px Spectral,serif}
 .shelf p{margin:0 0 10px;color:var(--muted)}
@@ -210,10 +229,14 @@ body.dreaming #prompt,body.dreaming #marks,body.dreaming #pcHint,body.dreaming #
 <div id="toast" class="ui"></div><div id="vitals" class="ui" hidden><div class="vb" id="vE"><span>Energia</span><i></i></div><div class="vb" id="vW"><span>Água</span><i></i></div><div class="vb" id="vF"><span>Comida</span><i></i></div><div id="vTimer" hidden></div><div id="vMis"></div></div><div id="dead" class="full" hidden><div><h1 style="font:600 clamp(36px,7vw,64px)/1.05 Spectral,serif;margin:0">Você morreu.</h1><p id="deadWhy" style="color:var(--muted);font-size:17px;margin:12px 0 24px"></p><div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="bRestart">Recomeçar do início</button><button class="btn" id="bLast">Voltar ao último save</button><button class="btn" id="bPick">Escolher gravação</button></div></div></div><div id="mSaves" class="modal" hidden><div class="svbox"><h3>Gravações</h3><p class="svsub">Até 10 relatos. O mais recente fica em cima.</p><div id="svList"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="svClose">Fechar</button></div></div></div>
 <div id="msg" class="ui" hidden><span id="mtext"></span><span class="more">continuar</span></div>
 <div id="cross" hidden></div><div id="pcHint" class="ui" hidden>WASD andar · mouse olhar (clique) · E usar · Tab celular</div>
-<div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="tb" id="bUse">Usar</button><button class="tb" id="bPhone">Celular</button><button class="tb" id="bRun">Correr</button></div>
+<div id="touch" hidden><div id="stick"><div id="knob"></div></div><button class="tb" id="bUse">Usar</button><button class="tb" id="bPhone">Celular</button><button class="tb" id="bBag" hidden>Mochila</button><button class="tb" id="bRun">Correr</button></div>
 
 <div id="mPhone" class="modal" hidden><div class="phone"><div class="sbar"><span id="pClock">--:--</span><span id="pBat">bateria --%</span></div><div class="ptabs" id="ptabs"></div><div class="pscr" id="pscr"></div><div class="phome"><button class="btn" id="pClose">Guardar celular</button></div></div></div>
 <div id="mDiary" class="modal" hidden><div class="book"><h3 id="dTitle">Caderno</h3><div id="dBody"></div><div class="nav"><button class="btn" id="dPrev">Página anterior</button><button class="btn" id="dNext">Próxima página</button></div></div></div>
+<div id="mCode" class="modal" hidden><div class="code"><h3>Cadeado da gaveta</h3><p>Três números.</p><div id="cdW"></div><div id="cdMsg"></div><button class="btn" id="cdTry">Tentar abrir</button> <button class="btn" id="cdClose">Largar</button></div></div>
+<div id="mChoice" class="modal" hidden><div class="choice"><p id="chText"></p><div id="chOpts"></div></div></div>
+<div id="mRadio" class="modal" hidden><div class="rad"><h3>Rádio</h3><div class="now" id="rNow"></div><div id="rList"></div><div class="row"><span style="font:600 13px Archivo Narrow">Volume</span><input type="range" id="rVol" min="0" max="100"><button class="btn" id="rPow">Desligar</button><button class="btn" id="rClose">Fechar</button></div></div></div>
+<div id="mBag" class="modal" hidden><div class="bag"><h3>Mochila</h3><p id="bagSub"></p><div class="bvit" id="bagVit"></div><div class="bgrid" id="bagList"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="bagClose">Fechar a mochila</button></div></div></div>
 <div id="mShelf" class="modal" hidden><div class="shelf"><h3>Estante</h3><p>Os livros estão inchados de umidade. Alguns ainda dá para abrir.</p><div id="sList"></div><div style="text-align:right;margin-top:10px"><button class="btn" id="sClose">Afastar-se</button></div></div></div>
 <div id="mBreak" class="modal" hidden><div class="bkbox"><h3>Quadro de luz · 507</h3><p id="bkHint"></p><div id="bkRow" class="bkrow"></div><div style="text-align:right;margin-top:14px"><button class="btn" id="bkClose">Fechar a tampa</button></div></div></div>
 <div id="mCreate" hidden><h3>O espelho</h3><p class="sub">Vinte e nove anos. Sete a mais do que eu lembrava.</p><div id="cBody"></div><p id="cMiss" class="miss"></p><button class="btn" id="cOk" disabled>Sou eu</button></div>
@@ -233,7 +256,7 @@ body.dreaming #prompt,body.dreaming #marks,body.dreaming #pcHint,body.dreaming #
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
-<script src="humano.js"></script><script src="humano-pele.js"></script><script src="humano-roupa.js"></script><script src="humano-anim.js"></script>
+<script src="humano.js"></script><script src="humano-pele.js"></script><script src="humano-roupa.js"></script><script src="humano-anim.js"></script><script src="radio.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -587,7 +610,11 @@ scene=salaScene;solids=salaSolids;
  function zDoor(x0,x1,z,face,mat){const g=new THREE.Group();scene.add(g);const leaf=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-.02,DHs-.02,.04),mat);leaf.position.set((x0+x1)/2,DHs/2,z+face*.0);leaf.castShadow=true;leaf.receiveShadow=true;g.add(leaf);
    const h=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,.025),mMetal);h.position.set(face>0?x1-.13:x0+.13,1.02,z+face*.035);g.add(h);
    bx(.06,DHs+.06,.06,frM,x0-.06,0,z-.03);bx(.06,DHs+.06,.06,frM,x1,0,z-.03);bx(x1-x0+.12,.06,.06,frM,x0-.06,DHs,z-.03);return g;}
- zDoor(1.0,1.8,0,1,doorM);zDoor(5.0,5.8,0,1,doorM);
+ {const g=zDoor(1.0,1.8,0,1,doorM);g.position.set(1.8,0,0);g.children.forEach(c=>c.position.x-=1.8);SALA.rafaDoor=g;
+  const rb=new THREE.Mesh(new THREE.PlaneGeometry(.8,DHs),new THREE.MeshBasicMaterial({color:0x2a3a34}));rb.position.set(1.4,DHs/2,-.7);scene.add(rb);
+  for(const x of [1.0,1.8]){const sw=new THREE.Mesh(new THREE.PlaneGeometry(.7,DHs),M({color:0x6a8a80}));sw.position.set(x,DHs/2,-.35);sw.rotation.y=x<1.4?Math.PI/2:-Math.PI/2;scene.add(sw);}
+  const rf=new THREE.Mesh(new THREE.PlaneGeometry(.8,.7),fM);rf.rotation.x=-Math.PI/2;rf.position.set(1.4,.001,-.35);scene.add(rf);}
+zDoor(5.0,5.8,0,1,doorM);
  // Rafa: plaquinha de número; Lúcia: fita crepe com nada escrito
  bx(.14,.06,.01,M({color:0xc9b98a,roughness:.5,metalness:.4}),1.33,1.62,.02);bx(.16,.04,.005,M({color:0xe2d6b0}),5.32,1.6,.022);
  // my door: open, leaf swung into the room, warm light from the lamp inside
@@ -698,7 +725,7 @@ scene=salaScene;solids=salaSolids;
  SALA.dust=new THREE.Points(dG,new THREE.PointsMaterial({color:0xdfe6f0,size:.005,transparent:true,opacity:.35,depthWrite:false,map:dust.material.map}));scene.add(SALA.dust);
 }
 scene=roomScene;solids=roomSolids;
-function salaBlocked(x,z){if(x<PR||x>SW-PR||z>SD-PR)return true;if(z<PR){if(!(x>MX0+.12&&x<MX1-.12)||z<-.3)return true;}for(const [a,b,c,d] of solids)if(x>a-PR&&x<c+PR&&z>b-PR&&z<d+PR)return true;return false;}
+function salaBlocked(x,z){if(x<PR||x>SW-PR||z>SD-PR)return true;if(z<PR){const rd=S.f.rafaOpen&&x>1.12&&x<1.68;if(!(x>MX0+.12&&x<MX1-.12)&&!rd||z<-.3)return true;}for(const [a,b,c,d] of solids)if(x>a-PR&&x<c+PR&&z>b-PR&&z<d+PR)return true;return false;}
 /* = corredor = */
 /* ================= CORREDOR DO 5º ANDAR (cena separada) =================
    Baseado nas fotos: de um lado a parede dos apartamentos (portas, janelinhas altas, eletrocalha perfurada),
@@ -873,6 +900,9 @@ const salaIT=[
  {id:'saida',n:'Porta do apartamento',p:[4.47,1.2,2.68],r:1.0},
  {id:'quadro',n:'Quadro de luz',p:[5.22,1.68,2.62],r:.95},
  {id:'sofa',n:'Sofá',p:[5.85,.55,1.75],r:1.05},
+ {id:'radio',n:'Rádio',p:[5.92,.62,.7],r:1.0},
+ {id:'ventilador',n:'Ventilador',p:[4.72,.8,.36],r:.95},
+ {id:'planta',n:'Vaso com planta seca',p:[6.08,.45,.28],r:.9},
  {id:'avisos',n:'Quadro de avisos',p:[6.28,1.6,1.75],r:1.15},
  {id:'quartoLucia',n:'Quarto da Lúcia',p:[5.4,1.1,.02],r:.9},
 ];
@@ -1014,26 +1044,36 @@ const salaIT=[
     const bg=new THREE.BoxGeometry(.3,.17,.1,6,4,2);gr.add(mesh(bg,body,0,.085,0));
     gr.add(mesh(new THREE.BoxGeometry(.302,.012,.102),MS(0xc8c2b4,{metalness:.6,roughness:.35}),0,.165,0));
     gr.add(mesh(new THREE.PlaneGeometry(.13,.12),MS(0xffffff,{map:grilleT,roughness:.6,metalness:.3}),-.07,.08,.0505));
-    gr.add(mesh(new THREE.PlaneGeometry(.13,.04),MS(0xffffff,{map:dialT,roughness:.3,emissive:0x1a1400}),.075,.12,.0505));
+    const dialM=MS(0xffffff,{map:dialT,roughness:.3,emissive:0x1a1400,emissiveMap:dialT});gr.userData.dial=dialM;gr.add(mesh(new THREE.PlaneGeometry(.13,.04),dialM,.075,.12,.0505));
     for(const [kx,ky] of [[.045,.055],[.105,.055]]){const k=mesh(new THREE.CylinderGeometry(.016,.018,.016,18),dark,kx,ky,.058,Math.PI/2);gr.add(k);gr.add(mesh(new THREE.BoxGeometry(.003,.012,.002),MS(0xdddddd),kx,ky+.006,.067));}
     gr.add(mesh(new THREE.TorusGeometry(.09,.008,8,20,Math.PI),body,0,.17,0));
     let ay=.17;[.006,.005,.004,.003].forEach((r,i)=>{const l=.1;gr.add(mesh(new THREE.CylinderGeometry(r,r,l,8),metal,.13+Math.sin(.45)*(ay-.17+l/2),ay+Math.cos(.45)*l/2,-.03,0,0,-.45));ay+=l*.95*Math.cos(.45);});
     gr.add(mesh(new THREE.SphereGeometry(.007,8,6),metal,.13+Math.sin(.45)*.4,.17+.38*Math.cos(.45)+.02,-.03));
     gr.add(mesh(tube([[-.15,.03,-.03],[-.2,.02,-.04],[-.24,-.05,-.02],[-.26,-.4,0]],.004,24),dark));
     gr.add(mesh(new THREE.PlaneGeometry(.05,.012),MS(0xd8c890,{metalness:.7,roughness:.3}),-.07,.152,.0506));
-    gr.position.set(x,y,z);gr.rotation.y=ry;sc.add(sh(gr));};
+    gr.position.set(x,y,z);gr.rotation.y=ry;sc.add(sh(gr));return gr;};
 
   // ---------- roupas jogadas: camiseta, calça jeans dobrada, meia, toalha
   const denimT=cvs(128,128,(g,w,h)=>{g.fillStyle='#34507a';g.fillRect(0,0,w,h);for(let i=-h;i<w;i+=3){g.strokeStyle=`rgba(255,255,255,${.04+Math.random()*.05})`;g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();}noise(g,w,h,2000,.12);},[3,3]);
   const shirtT=c=>cvs(128,128,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);noise(g,w,h,2500,.12);for(let y=0;y<h;y+=2){g.fillStyle='rgba(0,0,0,.04)';g.fillRect(0,y,w,1);}},[2,2]);
   const cloth=(w,d,amp,seg=16)=>{const g=new THREE.PlaneGeometry(w,d,seg,seg);const q=g.attributes.position;const ph=Math.random()*6;for(let j=0;j<q.count;j++){const x=q.getX(j),y=q.getY(j);q.setZ(j,Math.max(0,(Math.sin(x*18+ph)*Math.cos(y*14+ph)+1)*amp*.5+(1-Math.min(1,(x*x+y*y)/(w*d*.3)))*amp));}g.computeVertexNormals();return g;};
+  // roupa amarrotada: um pano com dobras, caído em forma de monte
+  const crumple=(w,d,h,sd)=>{const g=new THREE.PlaneGeometry(w,d,26,26);g.rotateX(-Math.PI/2);const p=g.attributes.position;let r=sd;const R=()=>(r=r*16807%2147483647)/2147483647;
+    const folds=[];for(let i=0;i<7;i++)folds.push([R()*6.28,6+R()*16,R()*6.28,.15+R()*.5]);
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const u=x/(w/2),v=z/(d/2);const rr=Math.min(1,Math.hypot(u,v));let y=h*Math.pow(Math.max(0,1-rr*rr),.8);
+      for(const [a,f,ph,amp] of folds){const t=x*Math.cos(a)+z*Math.sin(a);y+=Math.sin(t*f+ph)*h*amp*.35*(1-rr*.6);}
+      const wob=1+Math.sin(Math.atan2(v,u)*5+sd)*.12;p.setX(i,x*wob);p.setZ(i,z*wob);p.setY(i,Math.max(.002,y));}
+    g.computeVertexNormals();return g;};
   const clothes=(sc,x,z)=>{const gr=new THREE.Group();const red=MS(0xffffff,{map:shirtT('#7a2e2a'),roughness:1,side:THREE.DoubleSide}),gray=MS(0xffffff,{map:shirtT('#8a8e92'),roughness:1,side:THREE.DoubleSide}),den=MS(0xffffff,{map:denimT,roughness:.95,side:THREE.DoubleSide});
-    gr.add(mesh(cloth(.42,.3,.04),den,0,.005,0,-Math.PI/2,0,.3));
-    for(const sd of [-1,1])gr.add(mesh(tube([[sd*.06,.03,.1],[sd*.09,.035,.25],[sd*.05,.02,.38]],.045,12),den));
-    gr.add(mesh(cloth(.38,.34,.05),red,.08,.04,-.05,-Math.PI/2,0,-.6));
-    for(const sd of [-1,1])gr.add(mesh(tube([[.08+sd*.15,.06,-.05],[.08+sd*.22,.05,-.15],[.08+sd*.2,.03,-.22]],.03,8),red));
-    gr.add(mesh(cloth(.3,.28,.03),gray,-.12,.075,.06,-Math.PI/2,0,1.2));
-    gr.add(mesh(tube([[.2,.01,.15],[.25,.012,.2],[.3,.01,.18]],.018,8),MS(0xdedad0,{roughness:1})));
+    gr.add(mesh(crumple(.46,.36,.07,11),den,0,0,0,0,.3,0));
+    // perna da calça escapando do monte, achatada no chão
+    const leg=tube([[.12,.012,.08],[.25,.012,.16],[.36,.01,.13]],.05,14);leg.scale(1,.28,1);gr.add(mesh(leg,den));
+    gr.add(mesh(crumple(.36,.3,.085,23),red,-.03,.03,-.04,0,-.6,0));
+    // manga caída
+    const sl=tube([[-.12,.03,-.12],[-.2,.012,-.2],[-.26,.008,-.18]],.032,10);sl.scale(1,.35,1);gr.add(mesh(sl,red));
+    gr.add(mesh(crumple(.3,.24,.06,37),gray,-.15,.0,.12,0,1.2,0));
+    // meia
+    const so=tube([[.2,.008,-.12],[.26,.01,-.16],[.3,.008,-.14],[.32,.02,-.1]],.017,10);so.scale(1,.6,1);gr.add(mesh(so,MS(0xdedad0,{roughness:1})));
     gr.position.set(x,0,z);gr.rotation.y=.4;sc.add(sh(gr));};
 
   // ---- sala
@@ -1043,12 +1083,43 @@ const salaIT=[
   plant(salaScene,6.08,.28,1.1);
   jacket(salaScene,3.95,1.75,2.665,Math.PI,0x3d4a3a);
   mail(salaScene,4.47,2.45);
-  radio(salaScene,2.47,1.0,2.4,Math.PI+.35);
+  // mesinha ao lado do sofá, com o rádio, e o ventilador que ocupa a tomada
+  {const tb=new THREE.Group();const wd=MS(0xffffff,{map:woodT,color:0x8a6a48,roughness:.6});
+    const top=new THREE.CylinderGeometry(.21,.21,.025,28);tb.add(mesh(top,wd,0,.5,0));tb.add(mesh(new THREE.TorusGeometry(.21,.006,6,32),wd,0,.5,0,Math.PI/2));
+    for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.3;const lg=new THREE.CylinderGeometry(.012,.009,.5,8);const o=mesh(lg,wd,Math.cos(a)*.13,.25,Math.sin(a)*.13);o.rotation.set(Math.sin(a)*.12,0,-Math.cos(a)*.12);tb.add(o);}
+    tb.add(mesh(new THREE.CylinderGeometry(.15,.15,.012,24),wd,0,.18,0));
+    // toalhinha de crochê
+    const dT=cvs(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(240,232,214,.95)';g.lineWidth=2;for(let r=8;r<62;r+=7){g.beginPath();g.arc(64,64,r,0,7);g.stroke();}for(let a=0;a<24;a++){g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.cos(a/24*6.28)*62,64+Math.sin(a/24*6.28)*62);g.stroke();}});
+    tb.add(mesh(new THREE.CircleGeometry(.17,32),MS(0xffffff,{map:dT,transparent:true,alphaTest:.3,roughness:1}),0,.5135,0,-Math.PI/2));
+    tb.position.set(5.92,0,.7);salaScene.add(sh(tb));}
+  SALA.radio=radio(salaScene,5.92,.515,.7,-Math.PI/2);salaSolids.push([5.7,.48,6.3,.92],[4.54,.18,4.9,.54]);
+  // tomada dupla na parede leste, perto do chão
+  {const pl=new THREE.Group();pl.add(mesh(new THREE.BoxGeometry(.012,.08,.14),MS(0xe8e4da,{roughness:.5})));
+    for(const z of [-.035,.035]){pl.add(mesh(new THREE.CylinderGeometry(.018,.018,.004,16),MS(0xd8d4ca,{roughness:.5}),-.007,0,z,0,0,Math.PI/2));for(const dy of [-.007,.007])pl.add(mesh(new THREE.CylinderGeometry(.0025,.0025,.006,8),dark,-.008,dy,z,0,0,Math.PI/2));}
+    pl.position.set(SW-.006,.3,.62);salaScene.add(pl);
+    const cordM=MS(0x1c1a18,{roughness:.6});const plug=()=>{const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.03,.034,.028),MS(0x2a2826,{roughness:.5})));return g;};
+    // ventilador plugado (tomada de baixo) / rádio plugado
+    const pf=plug();pf.position.set(SW-.026,.3,.585);salaScene.add(pf);const cf=mesh(tube([[SW-.04,.29,.585],[SW-.1,.05,.56],[SW-.3,.006,.5],[5.6,.006,.42],[5.2,.006,.3],[4.75,.006,.33]],.004,40),cordM);salaScene.add(cf);
+    const pr=plug();pr.position.set(SW-.026,.3,.655);salaScene.add(pr);const cr=mesh(tube([[SW-.04,.29,.655],[SW-.08,.15,.68],[SW-.12,.02,.7],[SW-.25,.006,.72],[5.98,.2,.78],[5.96,.48,.74],[5.93,.53,.73]],.004,40),cordM);salaScene.add(cr);
+    // fio do rádio solto no chão (quando desligado da tomada)
+    const cl=mesh(tube([[5.93,.53,.73],[5.97,.4,.8],[6.0,.006,.84],[6.08,.006,.8],[6.12,.015,.74]],.004,30),cordM);salaScene.add(cl);const pl2=plug();pl2.position.set(6.12,.016,.74);pl2.rotation.z=Math.PI/2;salaScene.add(pl2);
+    SALA.plugs={fan:[pf,cf],radio:[pr,cr],loose:[cl,pl2]};}
+  // ventilador de pé, velho
+  {const fn=new THREE.Group();const wh=MS(0xd8d2c2,{roughness:.55}),bl=MS(0x7aa0b8,{roughness:.4,transparent:true,opacity:.9,side:THREE.DoubleSide}),cage=MS(0xc8c6c0,{metalness:.6,roughness:.35});
+    fn.add(mesh(new THREE.CylinderGeometry(.17,.19,.04,28),wh,0,.02,0));fn.add(mesh(new THREE.CylinderGeometry(.016,.016,.9,10),cage,0,.48,0));fn.add(mesh(new THREE.CylinderGeometry(.024,.024,.22,10),wh,0,.22,0));
+    const hd=new THREE.Group();hd.position.set(0,.95,0);fn.add(hd);hd.add(mesh(new THREE.SphereGeometry(.07,16,12),wh,0,0,-.06));hd.add(mesh(new THREE.CylinderGeometry(.05,.07,.1,16),wh,0,0,-.13,Math.PI/2));
+    for(const r of [.06,.12,.18,.215])hd.add(mesh(new THREE.TorusGeometry(r,.0025,4,40),cage,0,0,.04));for(const r of [.12,.215])hd.add(mesh(new THREE.TorusGeometry(r,.0025,4,40),cage,0,0,-.01));
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const sp=new THREE.CylinderGeometry(.0018,.0018,.2,4);const o=mesh(sp,cage,Math.cos(a)*.115,Math.sin(a)*.115,.045,0,0,a+Math.PI/2);hd.add(o);}
+    hd.add(mesh(new THREE.TorusGeometry(.215,.003,4,40),cage,0,0,.015));
+    const blades=new THREE.Group();blades.position.z=.015;hd.add(blades);for(let i=0;i<3;i++){const g=new THREE.CircleGeometry(.17,16,-.42,.84);const q=g.attributes.position;for(let j=0;j<q.count;j++)q.setZ(j,q.getX(j)*.12);g.computeVertexNormals();const b=mesh(g,bl,0,0,0,0,0,i/3*Math.PI*2);blades.add(b);}
+    blades.add(mesh(new THREE.CylinderGeometry(.03,.03,.03,14),wh,0,0,0,Math.PI/2));
+    hd.rotation.set(-.08,-.6,0);fn.position.set(4.72,0,.36);salaScene.add(sh(fn));SALA.fanBlades=blades;SALA.fanHead=hd;}
   // ---- quarto
   clock(roomScene,1.775,2.02,1.0,-Math.PI/2);
   rug(roomScene,1.3,1.55,.62,1.0,rugT('#2e3e52','#c8b48a','#7a3a2e'));
   clothes(roomScene,1.2,3.05);
   shoe(roomScene,1.05,2.12,2.2,'#e8e4da');shoe(roomScene,1.2,2.2,1.6,'#e8e4da',1.3);
+  window.DET={clothes,rug,rugT,clock,shoe,plant,mail,crumple,cvs,noise,mesh,MS,sh,tube,lathe,metal,dark,jacket};
 })();
 /* ================= player: corpo humano procedural (formas orgânicas, rosto esculpido) ================= */
 const P=new THREE.Group();scene.add(P);
@@ -1190,8 +1261,12 @@ applyCam();
 let VIEW='fp';
 const _eye=new THREE.Vector3(),_eyeS=new THREE.Vector3();let eyeInit=false;
 function fpCam(moving){if(S.pitch==null)S.pitch=-.12;P.visible=!!PERSON;for(const o of [...winObjs,...doorObjs])o.visible=true;const cp=Math.cos(S.pitch);
-  if(PERSON&&!fpA){eyePos(_eye);if(!eyeInit||_eye.distanceTo(_eyeS)>.5){_eyeS.copy(_eye);eyeInit=true;}_eyeS.lerp(_eye,.35);
-    const fx=Math.sin(S.rot),fz=Math.cos(S.rot);cam.position.set(_eyeS.x+fx*.02,_eyeS.y,_eyeS.z+fz*.02);cam.lookAt(cam.position.x+fx*cp,cam.position.y+Math.sin(S.pitch),cam.position.z+fz*cp);return;}
+  if(PERSON&&!fpA){eyePos(_eye);const fx=Math.sin(S.rot),fz=Math.cos(S.rot);
+    // câmera estável: em pé, a posição horizontal vem do jogador (não do balanço da animação); a altura é suavizada
+    if(!SEAT){const eh=PERSON.char.height*.935;const y=Math.max(eh-.12,Math.min(eh+.03,_eye.y));_eye.set(S.x+fx*.1,y+(moving?Math.sin(walkPh)*.012:0),S.z+fz*.1);}
+    if(!eyeInit||_eye.distanceTo(_eyeS)>.6){_eyeS.copy(_eye);eyeInit=true;}
+    const kk=SEAT?.12:.08;_eyeS.x+=(_eye.x-_eyeS.x)*(SEAT?kk:.6);_eyeS.z+=(_eye.z-_eyeS.z)*(SEAT?kk:.6);_eyeS.y+=(_eye.y-_eyeS.y)*kk;
+    cam.position.set(_eyeS.x,_eyeS.y,_eyeS.z);cam.lookAt(cam.position.x+fx*cp,cam.position.y+Math.sin(S.pitch),cam.position.z+fz*cp);return;}
   const bob=moving?Math.sin(walkPh)*.018:0;const ey=PERSON?_eyeS.y||1.58:1.58+bob;cam.position.set(PERSON?_eyeS.x:S.x,ey,PERSON?_eyeS.z:S.z);cam.lookAt(cam.position.x+Math.sin(S.rot)*cp,ey+Math.sin(S.pitch),cam.position.z+Math.cos(S.rot)*cp);}
 function look(dx,dy){S.rot-=dx;S.pitch=Math.max(-1.25,Math.min(1.1,(S.pitch||0)-dy));}
 
@@ -1200,6 +1275,7 @@ const keys={};let joy={x:0,y:0};let touchRun=false;const running=()=>!!(keys.f||
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='tab'){e.preventDefault();if(S.phase==='play')togglePhone();return;}
   if(S.phase!=='play')return;
   if(!$('#msg').hidden&&(k===' '||k==='enter'||k==='e')){e.preventDefault();nextMsg();return;}
+  if(k==='i'||k==='m'){if(!$('#mBag').hidden){closeBag();return;}if(!anyModal())openBag();return;}
   if(k==='escape'){closeModals();return;}
   if(anyModal())return;
   if(k==='e'||k===' '||k==='enter'){e.preventDefault();use();return;}
@@ -1456,6 +1532,7 @@ const SPOTS={
   sofa:{room:'sala',kind:'sit',pos:()=>[5.86,1.75],rot:-Math.PI/2,h:.42,rate:1.5,n:'no sofá'},
   cadeira:{room:'quarto',kind:'sit',pos:()=>[1.106,.824],rot:2.642,h:.49,rate:1.1,n:'na cadeira'},
   banco:{room:'corredor',kind:'sit',pos:()=>[APX(6)+1.61,.3],rot:0,h:.42,rate:.9,n:'no banco'},
+  camaRafa:{room:'rafa',kind:'lie',pos:()=>[.47,1.05],rot:0,h:.48,rate:3.5,n:'na cama do Rafa'},
   cama:{room:'quarto',kind:'lie',pos:()=>[.45,1.0],rot:0,h:.5,rate:4,n:'na cama'}};
 function sitDown(id){const sp=SPOTS[id];if(!sp||SEAT||!PERSON||!ANIM)return;if(!$('#mPhone').hidden)phoneClose(true);
   const [x,z]=sp.pos();const fx=Math.sin(sp.rot),fz=Math.cos(sp.rot);
@@ -1468,12 +1545,29 @@ function sitDown(id){const sp=SPOTS[id];if(!sp||SEAT||!PERSON||!ANIM)return;if(!
 // ponto livre mais próximo (para nunca levantar dentro de um móvel)
 function freeNear(x,z,cx,cz){if(!blocked(x,z))return [x,z];for(let r=.1;r<1.6;r+=.1)for(let a=0;a<16;a++){const ang=a/16*Math.PI*2,nx=x+Math.sin(ang)*r,nz=z+Math.cos(ang)*r;if(!blocked(nx,nz))return [nx,nz];}return [x,z];}
 function A_hipY(c){const C=HUM.ANIM.clips[c];let y=0;for(let f=0;f<C.n;f++)y+=C.H[f*3+1];return y/C.n*1e-4;}
-function standUp(){if(!SEAT||SEAT.phase==='out')return;if(SEAT.kind==='lie'&&SEAT.phase!=='idle')return;const sp=SEAT.sp;if(SEAT.phase==='in'){SEAT.t=Math.max(0,2.1*(1-Math.min(1,SEAT.t/1.9)));}else SEAT.t=0;
+function standUp(){if(!SEAT||SEAT.phase==='out'||SEAT.phase==='rise')return;if(SEAT.kind==='lie'&&SEAT.phase!=='idle')return;const sp=SEAT.sp;if(SEAT.phase==='in'){SEAT.t=Math.max(0,2.1*(1-Math.min(1,SEAT.t/1.9)));}else SEAT.t=0;
   if(SEAT.kind==='lie'){S.phase='transition';fade(()=>{const [fx,fz]=freeNear(1.25,1.0);S.x=fx;S.z=fz;S.rot=-Math.PI/2;S.pitch=-.1;SEAT=null;P.rotation.x=0;S.phase='play';ANIM.play('espreguicar',{fade:.2,restart:true,loop:false,onEnd:()=>ANIM.play('parado',{fade:.6})});});return;}
   SEAT.phase='out';ANIM.play('levantar',{fade:.3,loop:false,lockXZ:true,restart:true,onEnd:seatDone});}
 function seatDone(){if(!SEAT)return;const f=freeNear(SEAT.from[0],SEAT.from[1]);S.x=f[0];S.z=f[1];S.rot=SEAT.rot;SEAT=null;P.rotation.set(0,S.rot,0);P.position.set(S.x,0,S.z);heldBasis=null;ANIM.play('parado',{fade:.4});}
+// acordar: deitado na cama, senta na beirada e levanta (enquanto as primeiras falas aparecem)
+const BEDEDGE={room:'quarto',kind:'sit',pos:()=>[.76,1.12],rot:Math.PI/2,h:.5,rate:1,n:'na beirada da cama'};
+function wakeInBed(){if(!PERSON||!ANIM)return false;SEAT={id:'cama',kind:'lie',sp:SPOTS.cama,pos:SPOTS.cama.pos(),rot:0,from:[1.3,1.12],t:0,phase:'idle',handW:0,y:0,wake:true};
+  S.x=SEAT.pos[0];S.z=SEAT.pos[1];S.rot=0;S.pitch=1.15;eyeInit=false;ANIM.play('parado',{fade:0,restart:true}).speed=.35;seatTick(0);return true;}
+function riseFromBed(){if(!SEAT||SEAT.kind!=='lie'||SEAT.phase!=='idle')return;SEAT.phase='rise';SEAT.t=0;const hipSit=ANIM.hipH*A_hipY('sentado');SEAT.hipSit=hipSit;
+  ANIM.play('sentado',{fade:1.6,lockXZ:true,restart:true});P.rotation.order='YXZ';}
+function riseTick(dt){const h=PERSON.char.height||1.7,hipH=ANIM.hipH;SEAT.t+=dt;const k=Math.min(1,SEAT.t/2.8),e=k*k*(3-2*k);
+  const sp=BEDEDGE,[ex,ez]=sp.pos();
+  const HL=new THREE.Vector3(SEAT.pos[0],SPOTS.cama.h+.12,Math.min(1.93,.22+h)-hipH),HS=new THREE.Vector3(ex,sp.h+.1,ez);
+  const H=HL.lerp(HS,e);H.y+=Math.sin(e*Math.PI)*.12;
+  P.rotation.set(-Math.PI/2*(1-e),Math.PI/2*e,0);const hy=hipH+(SEAT.hipSit-hipH)*e;const off=new THREE.Vector3(0,hy,0).applyEuler(P.rotation);
+  P.position.copy(H).sub(off);S.x=P.position.x;S.z=P.position.z;
+  S.pitch=1.15+(-.25-1.15)*e;S.rot=Math.PI/2*e;
+  if(k>=1){P.rotation.order='XYZ';P.rotation.set(0,sp.rot,0);const y=sp.h+.1-SEAT.hipSit;
+    SEAT={id:'beira',kind:'sit',sp,pos:[ex,ez],rot:sp.rot,from:freeNear(ex+.62,ez),t:9,phase:'idle',handW:0,y,wake:true};
+    setTimeout(()=>{if(SEAT&&SEAT.wake)standUp();},1200);}}
 function seatTick(dt){const sp=SEAT.sp;SEAT.t+=dt;
-  if(SEAT.kind==='lie'){if(SEAT.phase!=='idle'){return;}const h=PERSON.char.height||1.7;P.rotation.set(-Math.PI/2,0,0);P.position.set(SEAT.pos[0],sp.h+.12,Math.min(1.93,.22+h));S.x=SEAT.pos[0];S.z=SEAT.pos[1];
+  if(SEAT.kind==='lie'&&SEAT.phase==='rise'){riseTick(dt);return;}
+  if(SEAT.kind==='lie'){if(SEAT.phase!=='idle'){return;}const h=PERSON.char.height||1.7;P.rotation.order='XYZ';P.rotation.set(-Math.PI/2,0,0);P.position.set(SEAT.pos[0],sp.h+.12,Math.min(1.93,.22+h));S.x=SEAT.pos[0];S.z=SEAT.pos[1];
     energyAdd(sp.rate*dt);return;}
   const dur=1.9;let k=SEAT.phase==='in'?Math.min(1,SEAT.t/dur):SEAT.phase==='out'?1-Math.min(1,SEAT.t/2.1):1;const e=k*k*(3-2*k);
   const x=SEAT.from[0]+(SEAT.pos[0]-SEAT.from[0])*e,z=SEAT.from[1]+(SEAT.pos[1]-SEAT.from[1])*e;
@@ -1484,8 +1578,8 @@ function seatTick(dt){const sp=SEAT.sp;SEAT.t+=dt;
   if(SEAT&&SEAT.phase==='idle')energyAdd(sp.rate*dt);}
 function energyAdd(v){S.energy=Math.max(0,Math.min(100,(S.energy??80)+v));}
 function energyTick(dt,moving){for(const k of ['energy','water','food'])if(S[k]==null)S[k]=fresh()[k];if(S.phase!=='play')return vitalsHud();
-  const res=(S.char&&S.char.at&&S.char.at.res)||1;const k=1.25-.1*res;const run=moving&&running();
-  if(!SEAT){let d=.035;if(moving)d=run?.32:.06;energyAdd(-d*k*dt);}
+  const k=1.3-.12*AT('res');const run=moving&&running();
+  if(!SEAT){let d=.035;if(moving)d=run?.32*(1.15-.07*AT('agi')):.06;energyAdd(-d*k*dt);}
   // sede e fome: a água acaba em ~33 min, a comida em ~55 min (correndo, mais rápido)
   const m=run?1.6:1;S.water=Math.max(0,Math.min(100,S.water-.05*k*m*dt*(SEAT&&SEAT.kind==='lie'?.5:1)));S.food=Math.max(0,Math.min(100,S.food-.03*k*m*dt*(SEAT&&SEAT.kind==='lie'?.5:1)));
   if(S.energy<12&&!S.f.tired){S.f.tired=1;say(G('Estou exausto.','Estou exausta.','Estou exauste.'),'As pernas pesam. Preciso sentar um pouco. Ou deitar.');}
@@ -1514,7 +1608,9 @@ const MISSIONS=[
  {id:'espelho',t:'Lavar o rosto na pia da sala',done:()=>!!S.f.created},
  {id:'agua',t:'Beber 1 litro de água da geladeira',done:()=>(S.f.drank||0)>=2},
  {id:'energia',t:'Religar a luz do apartamento',done:()=>!!(S.bk&&S.bk.geral)},
- {id:'comer',t:'Comer alguma coisa',done:()=>!!S.f.ate}];
+ {id:'comer',t:'Comer alguma coisa',done:()=>!!S.f.ate},
+ {id:'rafa',t:'Entrar no quarto do Rafa (a porta ao lado da minha)',done:()=>!!S.f.rafaIn},
+ {id:'gaveta',t:'Abrir a gaveta trancada do Rafa',done:()=>!!S.f.drawer}];
 function missionsTick(){S.misDone=S.misDone||{};for(const m of MISSIONS)if(!S.misDone[m.id]&&m.done()){S.misDone[m.id]=1;toast('Missão cumprida: '+m.t);sfx('memory');}}
 function drink(src){if(src==='geladeira'){if(!(S.fridgeWater>0))return false;S.fridgeWater--;S.f.drank=(S.f.drank||0)+1;}else{if(!(S.items.agua>0))return false;S.items.agua--;if(!S.items.agua)delete S.items.agua;}
   S.water=Math.min(100,S.water+(src==='geladeira'?24:32));sfx('pipe');return true;}
@@ -1532,7 +1628,7 @@ function savesList(){let l=[];try{l=JSON.parse(localStorage.getItem(SAVESKEY)||'
   try{const old=localStorage.getItem(SAVEKEY);if(old){l.unshift({id:Date.now(),t:Date.now(),where:'Gravação antiga',S:JSON.parse(old)});localStorage.removeItem(SAVEKEY);localStorage.setItem(SAVESKEY,JSON.stringify(l.slice(0,MAXSAVES)));}}catch(e){}
   return l;}
 function savesPut(l){try{localStorage.setItem(SAVESKEY,JSON.stringify(l));return true;}catch(e){toast('Não foi possível gravar neste navegador');return false;}}
-const ROOMN={quarto:'quarto do meio',sala:'sala',corredor:'corredor do 5º andar'};
+const ROOMN={quarto:'quarto do meio',sala:'sala',corredor:'corredor do 5º andar',rafa:'quarto do Rafa'};
 function saveGame(){if(S.charge<2){toast('Bateria baixa demais para gravar');return;}const l=savesList();if(l.length>=MAXSAVES){toast('Memória cheia: apague um relato antes (máximo 10)');return;}
   S.charge-=1;const st=JSON.parse(JSON.stringify(S));st.phase='play';l.unshift({id:Date.now()*1000+Math.floor(Math.random()*1000),t:Date.now(),where:(ROOMN[S.room]||S.room)+' · '+clock().hm,name:S.char&&S.char.name||'',S:st});if(savesPut(l)){toast('Relato gravado. Progresso salvo.');sfx('rec');}}
 function deleteSave(id){savesPut(savesList().filter(x=>x.id!==id));}
@@ -1553,6 +1649,7 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
     else if(S.room==='quarto'&&!lit())clip='lanterna';
     const L=ANIM.play(clip,{fade:moving?.22:.35});if(L)L.speed=sp;}
   ANIM.update(dt);
+  if(!SEAT&&moving&&ANIM.tameArms)ANIM.tameArms(moveSpd>1.7?.3:.4);
   // cabeça olhando o celular
   if(headLook>0.01){ANIM.addWorld('Head',_hv.set(1,0,0),.35*headLook);}
   if(VIEW==='mirror'){ANIM.addWorld('Neck',_hv.set(1,0,0),-.12);ANIM.addWorld('Head',_hv.set(1,0,0),-.1);}
@@ -1573,9 +1670,9 @@ function humanTick(dt,moving){if(!PERSON||!ANIM)return;
   const hide=VIEW==='fp'||povHead;LB.Head.scale.setScalar(hide?.001:1);
   bodyFP(VIEW==='fp');
 }
-// primeira pessoa: do corpo, só antebraços e mãos ficam visíveis (nada de peito, barriga ou pernas)
+// primeira pessoa: do corpo, só antebraços, mãos e pernas ficam visíveis (nada de peito, barriga ou cabeça)
 let FPARM=null;
-function bodyFP(on){if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(/ForeArm|Hand/.test(b.n))FPARM.add(i);});}
+function bodyFP(on){if(!PERSON)return;if(!FPARM){FPARM=new Set();HUM._D().bones.forEach((b,i)=>{if(/ForeArm|Hand|Foot|Toe/.test(b.n)||/Leg$/.test(b.n)&&!/UpLeg/.test(b.n))FPARM.add(i);});}
   PERSON.root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.attributes.skinIndex||!g.index){if(o.userData.fpVis==null)o.userData.fpVis=o.visible;o.visible=on?false:o.userData.fpVis;return;}
     const u=g.userData;if(u.fpOn===on)return;
     if(!u.fullIdx){u.fullIdx=g.index;const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=g.index.array;const dom=new Uint8Array(si.count);
@@ -1587,7 +1684,7 @@ function eyePos(out){if(!PERSON)return out.set(S.x,1.58,S.z);LB.Head.updateWorld
 
 /* ================= movement + collision ================= */
 const PR=.19;
-function blocked(x,z){if(S.room==='sala')return salaBlocked(x,z);if(S.room==='corredor')return corBlocked(x,z);if(x<PR||x>W-PR||z<PR||z>D-PR){if(!(S.f.doorOpen&&x>DX0+.1&&x<DX1-.1&&z>D-PR))return true;}for(const [a,b,c,d] of solids)if(x>a-PR&&x<c+PR&&z>b-PR&&z<d+PR)return true;return false;}
+function blocked(x,z){if(S.room==='sala')return salaBlocked(x,z);if(S.room==='rafa')return rafaBlocked(x,z);if(S.room==='corredor')return corBlocked(x,z);if(x<PR||x>W-PR||z<PR||z>D-PR){if(!(S.f.doorOpen&&x>DX0+.1&&x<DX1-.1&&z>D-PR))return true;}for(const [a,b,c,d] of solids)if(x>a-PR&&x<c+PR&&z>b-PR&&z<d+PR)return true;return false;}
 let stepAcc=0;
 function update(dt){
   if(S.phase==='dream'){if(DR.on)dreamTick(dt);return;}
@@ -1598,7 +1695,7 @@ function update(dt){
     if(VIEW==='fp'){const tr=(keys.arrowleft?1:0)-(keys.arrowright?1:0);if(tr)S.rot+=tr*dt*2.1;}
     if(v.l>.05&&VIEW==='fp'){
       const fx=Math.sin(S.rot),fz=Math.cos(S.rot);const dx=fx*v.y-fz*v.x,dz=fz*v.y+fx*v.x;const l=Math.hypot(dx,dz)||1;
-      const rn=running()?1.9:1;const sp=1.15*v.l*dt*rn*((S.energy??80)<5?.7:1);const nx=S.x+dx/l*sp,nz=S.z+dz/l*sp;
+      const rn=running()?1.9*(.94+.03*AT('agi')):1;const sp=1.15*v.l*dt*rn*((S.energy??80)<5?.7:1);const nx=S.x+dx/l*sp,nz=S.z+dz/l*sp;
       if(!blocked(nx,S.z))S.x=nx;if(!blocked(S.x,nz))S.z=nz;walkPh+=dt*7.2*v.l*rn;
       moving=true;stepAcc+=dt*v.l*rn;if(stepAcc>.46){stepAcc=0;sfx('step');}
       roomExit();
@@ -1606,7 +1703,7 @@ function update(dt){
       const basisCam=heldBasis||(()=>{const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);return {f,r};})();
       if(!heldBasis)heldBasis=basisCam;
       const dx=basisCam.f.x*v.y+basisCam.r.x*v.x,dz=basisCam.f.z*v.y+basisCam.r.z*v.x;const l=Math.hypot(dx,dz)||1;
-      const rn=running()?2.0:1;const sp=1.25*v.l*dt*rn*((S.energy??80)<5?.7:1);const nx=S.x+dx/l*sp,nz=S.z+dz/l*sp;
+      const rn=running()?2.0*(.94+.03*AT('agi')):1;const sp=1.25*v.l*dt*rn*((S.energy??80)<5?.7:1);const nx=S.x+dx/l*sp,nz=S.z+dz/l*sp;
       if(!blocked(nx,S.z))S.x=nx;if(!blocked(S.x,nz))S.z=nz;
       const target=Math.atan2(dx,dz);let d=target-S.rot;d=Math.atan2(Math.sin(d),Math.cos(d));S.rot+=d*Math.min(1,dt*12);
       moving=true;tpRun=rn>1;stepAcc+=dt*v.l*rn;if(stepAcc>.42){stepAcc=0;sfx('step');}
@@ -1615,7 +1712,7 @@ function update(dt){
   }
   if(VIEW!=='mirror'&&cam.near!==.05){cam.near=.05;cam.updateProjectionMatrix();}
   if(VIEW==='fp')fpCam(moving);else if(VIEW==='mirror')mirrorCam(dt);else{P.visible=true;poseP(moving,dt);if(!tpA)pickCam();}
-  handsTick(dt);humanTick(dt,moving);energyTick(dt,moving);
+  handsTick(dt);humanTick(dt,moving);energyTick(dt,moving);insightTick(dt);
   // charging
   if(S.plugged&&S.charge<100)S.charge=Math.min(100,S.charge+dt*.25);
   if(!S.plugged&&has('celular')&&S.charge>0)S.charge=Math.max(0,S.charge-dt*(.02+(!$('#mPhone').hidden?.1:0)));
@@ -1627,7 +1724,7 @@ function update(dt){
   ledM.color.setHex(S.f.lamp?0x553300:((t*1.2|0)%2?0x2cff5a:0x0a3a14));ledLight.intensity=S.f.lamp?0:((t*1.2|0)%2?.5:.05);amb.intensity=S.f.lamp?.16:.04;
   dust.material.opacity=S.f.lamp?.45:.1;dust.rotation.y=Math.sin(t*.05)*.02;const pa=dustG.attributes.position;for(let i=0;i<pa.count;i++){let y=pa.getY(i)-dt*.01;if(y<0)y=H;pa.setY(i,y);}pa.needsUpdate=true;
   phoneScr.material.color.setHex(S.plugged?(S.charge>=15?0x2b9a35:0x174d1a):0x111111);
-  salaTick(dt,t);corTick(dt,t);bagBack.visible=!!S.f.bag;bagHook.visible=!S.f.bag;
+  salaTick(dt,t);corTick(dt,t);rafaTick(dt,t);bagBack.visible=!!S.f.bag;bagHook.visible=!S.f.bag;
   if((anyModal()||S.phase!=='play')&&document.pointerLockElement)document.exitPointerLock();
   updatePrompt();updateMarks();
 }
@@ -1655,7 +1752,7 @@ let cur=null;
 function nearest(){if(VIEW==='fp')return aimed();let best=null,bs=1e9;const fx=Math.sin(S.rot),fz=Math.cos(S.rot);for(const it of IT){if(it.on&&!it.on())continue;const dx=it.p[0]-S.x,dz=it.p[2]-S.z,d=Math.hypot(dx,dz);if(d>it.r)continue;const dot=(dx*fx+dz*fz)/(d||1);if(d>.45&&dot<.25)continue;const sc=d-dot*.4;if(sc<bs){bs=sc;best=it;}}return best;}
 const _dir=new THREE.Vector3();
 function aimed(){cam.getWorldDirection(_dir);let best=null,bs=1e9;for(const it of IT){if(it.on&&!it.on())continue;const dx=it.p[0]-cam.position.x,dy=it.p[1]-cam.position.y,dz=it.p[2]-cam.position.z,d=Math.hypot(dx,dy,dz),dh=Math.hypot(dx,dz);if(dh>it.r+.35)continue;const dot=(dx*_dir.x+dy*_dir.y+dz*_dir.z)/(d||1);const tol=Math.max(.8,.97-.12/(d||1));if(dot<tol)continue;const sc=(1-dot)*4+d*.15;if(sc<bs){bs=sc;best=it;}}document.body.classList.toggle('aim',!!best);return best;}
-function label(it){if(!lit()&&!['luminaria','janela','interruptor','porta','cama'].includes(it.id))return 'Algo no escuro';if((it.id==='tomada'||it.id==='celmesa')&&S.plugged)return `Pegar o celular · ${Math.floor(S.charge)}%`;if(it.id==='janela'&&!S.f.lamp)return 'Frestas de luz';return it.n;}
+function label(it){if(it.id==='cama'&&S.f.bed)return SEAT?'Levantar':'Cama · deitar e descansar';if(it.id==='cadeira'&&S.f.chair)return SEAT?'Levantar':'Cadeira · sentar';if(!lit()&&!['luminaria','janela','interruptor','porta','cama'].includes(it.id))return 'Algo no escuro';if((it.id==='tomada'||it.id==='celmesa')&&S.plugged)return `Pegar o celular · ${Math.floor(S.charge)}%`;if(it.id==='janela'&&!S.f.lamp)return 'Frestas de luz';return it.n;}
 function updatePrompt(){const pr=$('#prompt');if(S.phase!=='play'||!$('#msg').hidden||anyModal()){pr.hidden=true;return;}cur=nearest();if(!cur){pr.hidden=true;$('#bUse').textContent='Usar';return;}pr.hidden=false;pr.innerHTML=(isTouch?'':'<kbd>E</kbd>')+label(cur);$('#bUse').textContent='Usar';}
 const lit=()=>S.room!=='quarto'||!!S.f.lamp;
 const markEls={};const _v=new THREE.Vector3();
@@ -1664,15 +1761,69 @@ function updateMarks(){const show=S.phase==='play'&&$('#msg').hidden&&!anyModal(
   if(!visible){el.style.display='none';continue;}_v.set(...it.p).project(cam);if(_v.z>1){el.style.display='none';continue;}el.style.display='block';el.style.left=((_v.x+1)/2*innerWidth)+'px';el.style.top=((1-_v.y)/2*innerHeight)+'px';}}
 function use(){if(!cur){return;}sfx('soft');const id=cur.id;(S.seen=S.seen||{})[id]=1;if(!lit()&&!['luminaria','janela','interruptor','porta','cama'].includes(id)){say('Está escuro demais. Eu tateio, mas não consigo entender o que é.');return;}ACT[id]();}
 
+
+
+
+/* ================= atributos: efeitos, insights e sorte ================= */
+const AT=k=>Math.max(1,Math.min(5,(S&&S.char&&S.char.at&&S.char.at[k])||1));
+// inteligência: tempo até a ideia chegar (1 → 1,6x; 5 → 0,3x do tempo base)
+const insightT=base=>base*[1.6,1.25,1,.6,.3][AT('int')-1];
+// sorte: chance de acertar a resposta de cara (1 → 0%, 5 → 60%), sorteada uma vez por enigma
+const luckP=()=>.6*(AT('sor')-1)/4;
+function luck(id){S.luck=S.luck||{};if(S.luck[id]==null)S.luck[id]=Math.random()<luckP()?1:0;return !!S.luck[id];}
+function think(id,base,lines,cb){S.ins=S.ins||{};if(S.ins[id])return;S.ins[id]={left:insightT(base),lines,done:0};INSCB[id]=cb;}
+const INSCB={};
+function insightTick(dt){if(!S.ins||S.phase!=='play')return;for(const id in S.ins){const it=S.ins[id];if(it.done)continue;it.left-=dt;if(it.left>0||!$('#msg').hidden||anyModal())continue;
+  it.done=1;sfx('memory');toast('Ideia!');say(...it.lines);const cb=INSCB[id]||INSDO[id];if(cb)cb();}}
+const INSDO={rafaKey:()=>{S.f.keyHint=1;},rafaCode:()=>{S.f.codeHint=1;}};
+
+/* ================= escolha e rádio ================= */
+function choose(text,opts){$('#chText').innerHTML=text;const o=$('#chOpts');o.innerHTML='';for(const [l,f] of opts){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{$('#mChoice').hidden=true;sfx('soft');if(f)f();};o.append(b);}$('#mChoice').hidden=false;if(document.pointerLockElement)document.exitPointerLock();}
+const radioPower=()=>power()&&!!S.bk.sala&&!!S.f.radioPlug;
+const fanOn=()=>power()&&!!S.bk.sala&&S.f.fanPlug!==0;
+function radioSync(){const R=window.RADIO;if(!R)return;const want=!!(S.radio&&S.radio.on&&radioPower())&&S.phase!=='dead';if(want&&!R.on){const a=ac();if(a){R.st=S.radio.st||0;R.setVol(S.radio.vol??.7);R.turnOn(a);}}else if(!want&&R.on)R.turnOff();}
+function radioPlace(){const R=window.RADIO;if(!R||!R.on)return;if(S.room==='sala'){const d=Math.hypot(S.x-5.92,S.z-.7);R.place(Math.max(.35,Math.min(1,1.6/(d+.6))),false);}else R.place(S.room==='corredor'?.12:.3,true);}
+function openRadio(){S.radio=S.radio||{on:0,st:0,vol:.7};if(!S.radio.on){S.radio.on=1;radioSync();toast('O rádio esquenta e começa a chiar.');}$('#mRadio').hidden=false;renderRadio();if(document.pointerLockElement)document.exitPointerLock();}
+function renderRadio(){const R=window.RADIO;const st=R.STATIONS;$('#rNow').textContent=S.radio.on?`${st[R.st].f} · ${st[R.st].n} — tocando: ${R.now()} (instrumental)`:'Desligado';
+  $('#rList').innerHTML=st.map((x,i)=>`<button class="stn ${S.radio.on&&i===R.st?'sel':''}" data-i="${i}"><b>${x.f}</b>${x.n}<small>${x.d}</small></button>`).join('');
+  $('#rList').querySelectorAll('.stn').forEach(b=>b.onclick=()=>{S.radio.st=+b.dataset.i;if(!S.radio.on){S.radio.on=1;radioSync();}R.tune(S.radio.st);sfx('click');renderRadio();});
+  $('#rVol').value=Math.round((S.radio.vol??.7)*100);$('#rPow').textContent=S.radio.on?'Desligar':'Ligar';}
+$('#rVol').oninput=e=>{S.radio.vol=e.target.value/100;window.RADIO.setVol(S.radio.vol);};
+$('#rPow').onclick=()=>{S.radio.on=S.radio.on?0:1;radioSync();sfx('click');renderRadio();};
+$('#rClose').onclick=()=>{$('#mRadio').hidden=true;};
+if(window.RADIO)window.RADIO.listeners.push(()=>{if(!$('#mRadio').hidden)renderRadio();});
+function plugState(){if(!SALA.plugs)return;const fp=S.f.fanPlug!==0,rp=!!S.f.radioPlug;SALA.plugs.fan.forEach(o=>o.visible=fp);SALA.plugs.radio.forEach(o=>o.visible=rp);SALA.plugs.loose.forEach(o=>o.visible=!rp);}
+
+/* ================= mochila ================= */
+const ITEMDEF={
+ celular:{n:'Celular velho',d:'Tela trincada. Missões, notas e o gravador (saves).',a:'Abrir',f:()=>{closeBag();togglePhone();}},
+ carregador:{n:'Carregador',d:'Cabo gasto, mas funciona. Precisa de uma tomada com energia.'},
+ latas:{n:'Latas de comida',d:'Feijão e sardinha. Mata a fome (+34 comida).',a:'Comer',f:()=>{if(eat())toast('Comi uma lata. Feijão frio, mas é comida.');}},
+ agua:{n:'Garrafa de água',d:'Lacrada. Mata a sede (+32 água).',a:'Beber',f:()=>{if(drink('item'))toast('Bebi uma garrafa de água.');}},
+ chave:{n:'Chave do quarto',d:'A chave do meu quarto, a do chaveiro de borracha.'},
+ grampo:{n:'Grampo de cabelo',d:'Um grampo de metal. Dobrado, pode servir de gazua.'},
+ chaveRafa:{n:'Chave do quarto do Rafa',d:'Chave pequena com uma fita azul. "R".'},
+ lanterna:{n:'Lanterna',d:'Lanterna de mão. A pilha ainda tem alguma carga.'},
+ fita:{n:'Fita cassete',d:'"Rafa · mix 2033". Toca em rádio com toca-fitas.'},
+};
+function openBag(){if(!S.f.bag){say('Minha mochila ainda está no gancho, perto da porta.');return;}if(!$('#mPhone').hidden)phoneClose(true);$('#mBag').hidden=false;sfx('soft');renderBag();if(document.pointerLockElement)document.exitPointerLock();}
+function closeBag(){$('#mBag').hidden=true;}
+function renderBag(){const ks=Object.keys(S.items).filter(k=>S.items[k]);$('#bagSub').textContent=ks.length?'Tudo o que eu carrego nas costas.':'Vazia.';
+  $('#bagVit').innerHTML=`<span>Energia ${Math.round(S.energy)}%</span><span>Água ${Math.round(S.water)}%</span><span>Comida ${Math.round(S.food)}%</span>`;
+  $('#bagList').innerHTML=ks.map(k=>{const d=ITEMDEF[k]||{n:k,d:''};const q=typeof S.items[k]==='number'&&S.items[k]>1?`<span class="q">× ${S.items[k]}</span>`:'';return `<div class="bit"><b>${d.n}</b>${q}<small>${d.d}</small>${d.a?`<button class="btn" data-k="${k}">${d.a}</button>`:''}</div>`;}).join('');
+  $('#bagList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=ITEMDEF[b.dataset.k];d.f();if(!$('#mBag').hidden)renderBag();});}
+$('#bagClose').onclick=closeBag;
+$('#bBag').addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='play')return;if(!$('#mBag').hidden)closeBag();else if(!anyModal())openBag();});
+
 /* ================= story actions ================= */
 const ACT={
  luminaria(){if(!S.f.lamp){S.f.lamp=1;sfx('click');lampLight.intensity=3;bulbM.color.setHex(0xfff1c8);note('A luminária de bateria ainda funciona.');say('Eu tateio a mesa até achar a luminária. A luzinha verde pisca no escuro.','<em>Clique.</em>','A luz amarela treme e se firma. Meu quarto aparece aos poucos.','Tudo está cinza. Coberto de pó. Como se ninguém mexesse em nada há muito tempo.','Minha mochila deve estar no gancho, perto da porta.');}else say('A luminária de bateria. A luz treme de vez em quando.');},
  cadeira(){if(SEAT)return standUp();if(S.f.chair)return sitDown('cadeira');S.f.chair=1;onDone=()=>sitDown('cadeira');say('A cadeira da escrivaninha. A toalha ainda pendurada no encosto, dura de tão seca.');},
- cama(){if(SEAT)return standUp();if(S.f.bed&&lit())return sitDown('cama');if(!lit()){say('Minha cama. O lençol está áspero, coberto de alguma coisa. Pó?');return;}if(!S.f.bed){S.f.bed=1;note('Pó grosso sobre a cama, com o contorno de um corpo.');}say('Minha cama. O lençol está coberto por uma camada de poeira tão grossa que parece feltro.','No meio dela, o contorno de um corpo deitado. O meu.');},
+ cama(){if(SEAT)return standUp();if(S.f.bed)return sitDown('cama');if(!lit()){S.f.bed=1;say('Minha cama. O lençol está áspero, coberto de alguma coisa. Pó?','Se eu precisar, posso deitar de novo para descansar.');return;}if(!S.f.bed){S.f.bed=1;note('Pó grosso sobre a cama, com o contorno de um corpo.');}say('Minha cama. O lençol está coberto por uma camada de poeira tão grossa que parece feltro.','No meio dela, o contorno de um corpo deitado. O meu.');},
  janela(){if(!S.f.lamp&&!S.f.winLook){S.f.winLook=1;say('Entre as frestas da janela entra uma luz alaranjada e suja.','Não parece manhã. Nem tarde. Tem alguma coisa do lado de fora, bloqueando.');return;}
   if(!S.f.window){S.f.window=1;sfx('slide');paneL.position.x=.06;setTimeout(()=>{paneL.position.x=.04;sfx('thud');},380);note('A janela foi tapada com tábuas pregadas do lado de fora.');say('Eu empurro o vidro. Ele corre uns centímetros e trava.','Do outro lado: <em>tábuas.</em> Grossas, pregadas por fora, uma sobre a outra.','Quem prega tábuas do lado de fora de uma janela no quinto andar?');}else say('As tábuas não cedem. Pelas frestas, só a luz laranja e um vento que assobia.');},
  interruptor(){sfx('click');setTimeout(()=>sfx('click'),220);if(!S.f.switch){S.f.switch=1;say('Clique. Nada. Clique, clique.','A lâmpada do teto não acende. Queimou?');}else say('A lâmpada do teto continua apagada.');},
- mochila(){if(!S.f.bag){seqBag(()=>{S.f.bag=1;S.items.celular=1;S.items.carregador=1;note('Na mochila: o celular velho e o carregador. Agora ela vai nas minhas costas.');say('Minha mochila, pendurada no gancho. Ainda tem espaço para muita coisa, mas lá dentro só tem duas.','Meu celular velho. E o carregador.','Aperto o botão de ligar. Nada. <em>Tá descarregado.</em>');toast('Pegou: celular e carregador');});}else say('A mochila está vazia agora. Tem espaço para o que eu encontrar.');},
+ mochila(){if(!S.f.bag){seqBag(()=>{S.f.bag=1;setTimeout(ui,0);toast('Mochila nas costas: botão Mochila (ou tecla I)');S.items.celular=1;S.items.carregador=1;note('Na mochila: o celular velho e o carregador. Agora ela vai nas minhas costas.');say('Minha mochila, pendurada no gancho. Ainda tem espaço para muita coisa, mas lá dentro só tem duas.','Meu celular velho. E o carregador.','Aperto o botão de ligar. Nada. <em>Tá descarregado.</em>');toast('Pegou: celular e carregador');});}else say('A mochila está vazia agora. Tem espaço para o que eu encontrar.');},
  tomada(){if(S.plugged){seqUnplug(()=>{const c=Math.floor(S.charge);S.plugged=false;S.items.celular=1;sfx('pick');toast('Pegou: celular ('+c+'%)');say(`Desconecto o celular. ${c}% de bateria.`+(c<10?' Quase nada. Melhor deixar carregando mais um pouco.':''));if(!S.f.phoneDate&&c>=1)say('Ele liga. Preciso ver isso direito.');});return;}
   if(!has('celular')){say('Uma tomada na parede, acima da mesa. Será que ainda tem energia?');return;}
   seqPlug(()=>{if(!S.f.pluggedOnce){S.f.pluggedOnce=1;}S.plugged=true;delete S.items.celular;sfx('click');say('Ligo o carregador na tomada. A tela acende fraquinha: um raio verde.','Pelo menos esta tomada tem energia. <em>Vou deixar carregando.</em>');note('O celular está carregando na tomada da mesa.');});},
@@ -1687,6 +1838,16 @@ const ACT={
   if(!S.f.realized){sfx('locked');say('A chave entra na fechadura. Mas eu paro.','Alguma coisa está muito errada. Antes de abrir essa porta, eu preciso entender que dia é hoje.');return;}
   openDoor();},
 };
+
+Object.assign(ACT,{
+ radio(){if(!S.f.radioSeen){S.f.radioSeen=1;note('Na mesinha ao lado do sofá: um rádio antigo de couro, do Rafa.');say('Um rádio antigo, de couro rachado, em cima da mesinha de crochê.','Era do Rafa. Ele dizia que rádio AM "tem alma".');}
+  if(!S.f.radioPlug){const fp=S.f.fanPlug!==0;choose(fp?'O fio do rádio está solto no chão. A tomada ao lado do sofá só tem dois lugares: um está quebrado, o outro está com o <em>ventilador</em>.':'O fio do rádio está solto no chão. A tomada está livre.',
+    fp?[['Tirar o ventilador da tomada e ligar o rádio',()=>{S.f.fanPlug=0;S.f.radioPlug=1;plugState();sfx('click');if(radioPower())openRadio();else say('Ligo o rádio na tomada. Nada. Sem energia na sala.');}],['Deixar como está',null]]
+      :[['Ligar o rádio na tomada',()=>{S.f.radioPlug=1;plugState();sfx('click');if(radioPower())openRadio();else say('Ligo o rádio na tomada. Nada. Sem energia na sala.');}],['Deixar como está',null]]);return;}
+  if(!radioPower()){say('O rádio está na tomada, mas não acende. Sem energia na sala.');return;}openRadio();},
+ ventilador(){const fp=S.f.fanPlug!==0;if(fp){choose(fanOn()?'O ventilador velho gira devagar, rangendo. Está ligado na tomada ao lado do sofá.':'Um ventilador de pé, amarelado. Ligado na tomada, mas parado: sem energia.',[['Tirar da tomada',()=>{S.f.fanPlug=0;plugState();sfx('click');}],['Deixar',null]]);return;}
+  choose('O ventilador está fora da tomada.'+(S.f.radioPlug?' A tomada está com o rádio.':''),[[S.f.radioPlug?'Tirar o rádio e ligar o ventilador':'Ligar na tomada',()=>{if(S.f.radioPlug){S.f.radioPlug=0;if(S.radio)S.radio.on=0;radioSync();}S.f.fanPlug=1;plugState();sfx('click');}],['Deixar',null]]);},
+});
 function checkRealize(){if(S.f.realized||!S.f.cal||!S.f.phoneDate)return;S.f.realized=1;note('Sete anos. Eu passei sete anos sem acordar.');say('O calendário diz março de 2034. O celular diz <em>14 de março de 2041.</em>','Não é possível.','Sete anos? Eu fiquei <em>sete anos</em> sem acordar?','O que foi que aconteceu?');}
 function note(t){if(!S.notes.includes(t)){S.notes.push(t);}}
 /* ================= sala: lógica ================= */
@@ -1741,6 +1902,186 @@ Object.assign(ACT,{
   say('O quadro de avisos. Papéis amarelados, todos de antes: uma assembleia geral da AMORCRUSP, a escala da limpeza, uma festa, o cardápio do bandejão de março de 2034.','Ninguém mexe nesse quadro faz muito tempo.');},
 });
 // breaker panel puzzle: two ways through, by attribute (Percepção/Memória) or by exploring (aviso no quadro de cortiça)
+
+/* ================= QUARTO DO RAFA (vizinho do meu, porta na sala em x 1,0–1,8) =================
+   2,2 x 3,4 m. z=0 é a janela (tapada), z=RD é a porta para a sala. */
+const RW=2.2,RD=3.4,RH=2.6,RDX0=1.0,RDX1=1.8;
+const rafaScene=new THREE.Scene();rafaScene.background=new THREE.Color(0x020202);
+const rafaSolids=[];const RAFA={};
+const rafaIT=[
+ {id:'rCama',n:'Cama do Rafa',p:[.47,.5,1.1],r:.95},
+ {id:'rPoster',n:'Cartazes',p:[.02,1.6,1.05],r:1.1},
+ {id:'rGaveta',n:'Gaveta com cadeado',p:[RW-.3,.6,.62],r:.9},
+ {id:'rMesa',n:'Escrivaninha',p:[RW-.3,.8,1.15],r:.9},
+ {id:'rMural',n:'Mural',p:[RW-.01,1.6,.9],r:1.1},
+ {id:'rArmario',n:'Guarda-roupa',p:[RW-.3,1.1,2.2],r:.9},
+ {id:'rViolao',n:'Violão',p:[.16,.7,2.55],r:.9},
+ {id:'rCaixas',n:'Caixas de mudança',p:[.38,.45,3.0],r:.9},
+ {id:'rJanela',n:'Janela',p:[1.1,1.55,.02],r:1.2},
+ {id:'rPorta',n:'Porta (voltar à sala)',p:[1.4,1.0,RD-.02],r:.9},
+];
+function rafaBlocked(x,z){if(x<PR||x>RW-PR||z<PR)return true;if(z>RD-PR){if(!(x>RDX0+.12&&x<RDX1-.12))return true;}for(const [a,b,c,d] of rafaSolids)if(x>a-PR&&x<c+PR&&z>b-PR&&z<d+PR)return true;return false;}
+function buildRafa(){if(RAFA.built)return;RAFA.built=1;const prevS=scene,prevSol=solids;scene=rafaScene;solids=rafaSolids;
+ const {mesh,MS,sh,tube,lathe,cvs,noise,crumple,metal,dark}=DET;seed=313;const add=o=>{scene.add(o);return o;};
+ // chão, teto e paredes
+ const fT=floorT.clone();fT.needsUpdate=true;fT.repeat.set(RW/1.2,RD/1.2);const fM=M({map:fT,roughness:.42,bumpMap:floorBump(RW/1.2,RD/1.2),bumpScale:.012});
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),fM);fl.rotation.x=-Math.PI/2;fl.position.set(RW/2,0,RD/2);fl.receiveShadow=true;add(fl);
+ const cT=ceilT.clone();cT.needsUpdate=true;const ce=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),M({map:cT}));ce.rotation.x=Math.PI/2;ce.position.set(RW/2,RH,RD/2);add(ce);
+ // parede pintada de verde-água pelo Rafa (descascando)
+ const wT=()=>{seed=Math.floor(Math.random()*1e6)+1;return ctex(1024,1024,(g,w,h)=>{wallDraw(g,w,h);g.fillStyle='rgba(120,175,160,.55)';g.fillRect(0,0,w,h);for(let k=0;k<14;k++){const x=rnd()*w,y=rnd()*h,r=5+rnd()*22;g.fillStyle='rgba(215,210,192,.7)';g.beginPath();for(let a=0;a<7;a+=.6)g.lineTo(x+Math.cos(a)*r*(.6+rnd()*.6),y+Math.sin(a)*r*(.6+rnd()*.6));g.fill();}},1,1);};
+ const wm=[M({map:wT()}),M({map:wT()}),M({map:wT()}),M({map:wT()})];for(const m of wm){m.bumpMap=wallBump;m.bumpScale=.008;}
+ // norte: janela x .6–1.6, y 1.0–2.1
+ const WX0=.6,WX1=1.6,WY0=1.0,WY1=2.1;
+ wallPiece(wm[0],0,WX0,0,RH,'z',0,1);wallPiece(wm[0],WX1,RW,0,RH,'z',0,1);wallPiece(wm[0],WX0,WX1,0,WY0,'z',0,1);wallPiece(wm[0],WX0,WX1,WY1,RH,'z',0,1);
+ const frM=M({color:0xb8b2a4,roughness:.6,metalness:.2});
+ bx(WX1-WX0+.08,.05,.08,frM,WX0-.04,WY0-.05,-.02);bx(WX1-WX0+.08,.05,.06,frM,WX0-.04,WY1,-.02);bx(.05,WY1-WY0,.06,frM,WX0-.05,WY0,-.02);bx(.05,WY1-WY0,.06,frM,WX1,WY0,-.02);bx(.03,WY1-WY0,.04,frM,(WX0+WX1)/2-.015,WY0,-.01);
+ // tábuas do lado de fora, com frestas de luz laranja
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.3),new THREE.MeshBasicMaterial({color:0xff9a40}));glow.position.set(1.1,1.55,-.2);add(glow);
+ const bM=M({map:boardT,roughness:.9});for(const [y,h] of [[1.02,.2],[1.25,.22],[1.5,.18],[1.71,.21],[1.95,.17]]){const b=new THREE.Mesh(new THREE.BoxGeometry(1.15,h,.025),bM);b.position.set(1.1,y+h/2,-.08);b.rotation.z=(rnd()-.5)*.05;b.castShadow=true;add(b);}
+ const glass=new THREE.Mesh(new THREE.PlaneGeometry(WX1-WX0-.04,WY1-WY0-.04),new THREE.MeshStandardMaterial({color:0x9aa8a8,transparent:true,opacity:.18,roughness:.1}));glass.position.set(1.1,1.55,-.005);add(glass);
+ RAFA.sun=new THREE.SpotLight(0xff8f45,1.8,8,.6,.4,1.2);RAFA.sun.position.set(1.1,2.3,-1.4);RAFA.sun.target.position.set(1.0,0,2.0);RAFA.sun.castShadow=true;RAFA.sun.shadow.mapSize.set(1024,1024);RAFA.sun.shadow.bias=-.002;add(RAFA.sun);add(RAFA.sun.target);
+ // oeste e leste
+ wallPiece(wm[1],0,RD,0,RH,'x',0,1);wallPiece(wm[2],0,RD,0,RH,'x',RW,-1);
+ // sul: porta x 1,0–1,8
+ const DH2=2.1;wallPiece(wm[3],0,RDX0,0,RH,'z',RD,-1);wallPiece(wm[3],RDX1,RW,0,RH,'z',RD,-1);wallPiece(wm[3],RDX0,RDX1,DH2,RH,'z',RD,-1);
+ bx(.06,DH2+.06,.06,frM,RDX0-.06,0,RD-.03);bx(.06,DH2+.06,.06,frM,RDX1,0,RD-.03);bx(RDX1-RDX0+.12,.06,.06,frM,RDX0-.06,DH2,RD-.03);
+ const dPiv=new THREE.Group();dPiv.position.set(RDX1-.01,0,RD-.04);dPiv.rotation.y=-Math.PI/2+.12;add(dPiv);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.78,DH2-.02,.04),M({map:woodT,color:0xd8ccb6,roughness:.7}));leaf.position.set(-.4,DH2/2,-.03);leaf.castShadow=true;dPiv.add(leaf);
+ const hdl=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,.025),mMetal);hdl.position.set(-.66,1.02,.005);dPiv.add(hdl);RAFA.door=dPiv;
+ const beyond=new THREE.Mesh(new THREE.PlaneGeometry(RDX1-RDX0,DH2),new THREE.MeshBasicMaterial({color:0x1c1d1c}));beyond.position.set((RDX0+RDX1)/2,DH2/2,RD+.4);beyond.rotation.y=Math.PI;add(beyond);
+ const skM=M({color:0x8d8170});bx(RW,.08,.015,skM,0,0,0);bx(.015,.08,RD,skM,0,0,0);bx(.015,.08,RD,skM,RW-.015,0,0);bx(RDX0,.08,.015,skM,0,0,RD-.015);bx(RW-RDX1,.08,.015,skM,RDX1,0,RD-.015);
+ edgeAO(RW,RD,.002,false);edgeAO(RW,RD,RH-.002,true,.45);
+ // ---- cama (parede oeste), desarrumada
+ bx(.95,.3,1.95,mWood,0,0,.08);solid(0,.06,.98,2.05);
+ const shT=fabricTex('#3c5a7a','rgba(255,255,255,.08)',6,8);bx(.9,.16,1.88,M({map:shT,roughness:.95}),.025,.3,.11);
+ const pw=new THREE.Mesh(pillowGeo(.6,.15,.38),M({map:fabricTex('#d8d0bc','rgba(0,0,0,.05)',4,5),roughness:1}));pw.position.set(.47,.53,.33);pw.rotation.set(.05,.12,.04);pw.castShadow=true;add(pw);
+ const blk=new THREE.Mesh(crumple(.95,1.25,.13,71),M({map:fabricTex('#7a5a2a','rgba(0,0,0,.12)',5,10),roughness:1,side:THREE.DoubleSide}));blk.position.set(.47,.465,1.25);blk.castShadow=true;blk.receiveShadow=true;add(blk);
+ const blk2=new THREE.Mesh(crumple(.5,.4,.06,19),blk.material);blk2.position.set(.5,.005,2.2);blk2.rotation.y=.5;add(blk2);// ponta do cobertor no chão
+ // ---- cartazes na parede da cama (inventados)
+ const poster=(w,h,draw,z,y,rz)=>{const t=ctex(Math.round(w*600),Math.round(h*600),(g,W2,H2)=>{draw(g,W2,H2);g.fillStyle='rgba(140,110,60,.18)';g.fillRect(0,0,W2,H2);for(let k=0;k<6;k++)blot(g,rnd()*W2,rnd()*H2,20+rnd()*40,'rgba(120,90,40,.25)');});
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h,6,6),M({map:t,roughness:.9,side:THREE.DoubleSide}));const q=m.geometry.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,Math.sin(q.getX(i)*9+q.getY(i)*7)*.004);m.geometry.computeVertexNormals();
+   m.position.set(.006,y,z);m.rotation.set(0,Math.PI/2,rz);add(m);for(const [dx,dy] of [[-w/2+.02,h/2-.02],[w/2-.02,h/2-.02]]){const tp=new THREE.Mesh(new THREE.PlaneGeometry(.05,.025),M({color:0xe8e0c0,transparent:true,opacity:.6}));tp.position.set(.008,y+dy,z+dx);tp.rotation.set(0,Math.PI/2,.5);add(tp);}};
+ poster(.42,.6,(g,w,h)=>{g.fillStyle='#e8dcc0';g.fillRect(0,0,w,h);g.fillStyle='#b8261e';g.fillRect(0,0,w,h*.42);g.fillStyle='#111';g.font=`900 ${w*.17}px Archivo Narrow,sans-serif`;g.textAlign='center';g.fillStyle='#f4ead2';g.fillText('ÁGUA',w/2,h*.2);g.fillText('É DIREITO',w/2,h*.36);
+   g.fillStyle='#1a1a1a';g.beginPath();g.moveTo(w/2,h*.48);g.bezierCurveTo(w*.7,h*.62,w*.68,h*.78,w/2,h*.8);g.bezierCurveTo(w*.32,h*.78,w*.3,h*.62,w/2,h*.48);g.fill();g.font=`700 ${w*.06}px Archivo Narrow`;g.fillText('NÃO À PRIVATIZAÇÃO · ATO 14/06',w/2,h*.92);},.75,1.55,.03);
+ poster(.36,.5,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1d7a3a');gr.addColorStop(.5,'#e8c22a');gr.addColorStop(1,'#c2281e');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#111';g.textAlign='center';g.font=`900 ${w*.13}px Archivo Narrow`;g.fillText('REGGAE',w/2,h*.2);g.fillText('NA PRAÇA',w/2,h*.33);
+   g.beginPath();g.arc(w/2,h*.58,w*.2,0,7);g.fill();g.fillStyle='#e8c22a';g.beginPath();g.arc(w/2,h*.58,w*.05,0,7);g.fill();g.fillStyle='#111';g.font=`700 ${w*.07}px Archivo Narrow`;g.fillText('SÁB · 20H · CRUSP',w/2,h*.9);},1.38,1.62,-.04);
+ poster(.3,.22,(g,w,h)=>{g.fillStyle='#f2eee2';g.fillRect(0,0,w,h);g.fillStyle='#223';g.textAlign='center';g.font=`700 ${w*.1}px Archivo Narrow`;g.fillText('OS INQUILINOS',w/2,h*.4);g.font=`${w*.06}px Archivo Narrow`;g.fillText('ao vivo · bloco E · 2032',w/2,h*.65);},1.05,1.18,.06);
+ // ---- escrivaninha (parede leste) com gaveta de cadeado
+ const dkM=M({map:woodT,color:0x9a7a58,roughness:.6});const dx0=RW-.58;
+ bx(.56,.035,1.0,dkM,dx0,.74,.3);for(const z of [.32,1.26])bx(.035,.74,.035,dkM,dx0+.02,0,z);bx(.4,.6,.5,dkM,RW-.42,.12,.32);
+ bx(.38,.16,.012,M({map:woodT,color:0xb08a62}),RW-.41,.52,.31);bx(.38,.2,.012,M({map:woodT,color:0xb08a62}),RW-.41,.15,.31);bx(.38,.16,.012,M({map:woodT,color:0xb08a62}),RW-.41,.34,.31);
+ for(const y of [.6,.42,.25])bx(.08,.012,.015,mMetal,RW-.26,y,.3);
+ // cadeado na gaveta de cima: corpo, arco e rodinhas de número
+ RAFA.lock=new THREE.Group();RAFA.lock.position.set(RW-.22,.56,.29);add(RAFA.lock);RAFA.lock.add(mesh(new THREE.BoxGeometry(.05,.04,.018),MS(0xb08a2a,{metalness:.8,roughness:.3})));
+ const shk=mesh(new THREE.TorusGeometry(.016,.004,6,14,Math.PI),MS(0xcfcfcf,{metalness:.9,roughness:.2}),0,.02,0);RAFA.lock.add(shk);for(let i=0;i<3;i++)RAFA.lock.add(mesh(new THREE.CylinderGeometry(.006,.006,.012,10),dark,-.012+i*.012,-.005,-.012,Math.PI/2));
+ solid(dx0-.02,.28,RW,1.32);
+ // coisas na mesa: toca-fitas, fitas, caneca com lápis, papéis, porta-retrato, luminária
+ const deck=new THREE.Group();deck.position.set(RW-.3,.775,.62);add(deck);deck.add(mesh(new THREE.BoxGeometry(.3,.07,.17),MS(0x2a2826,{roughness:.5})));deck.add(mesh(new THREE.BoxGeometry(.12,.045,.002),MS(0x111111,{roughness:.2,metalness:.4}),-.06,.005,-.086));
+ for(let i=0;i<5;i++)deck.add(mesh(new THREE.BoxGeometry(.018,.01,.03),MS(0xb8b4aa,{metalness:.6}),.05+i*.02,.036,-.05));deck.add(mesh(new THREE.CylinderGeometry(.02,.02,.008,14),MS(0x888888,{metalness:.7}),.1,.036,.03));
+ deck.rotation.y=-Math.PI/2;
+ const tapeT=c=>ctex(128,80,(g,w,h)=>{g.fillStyle='#ddd';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(6,8,w-12,30);g.fillStyle='#222';g.font='14px Caveat,cursive';g.fillText(['mix 2033','reggae raiz','sambas','pra Lúcia'][Math.floor(rnd()*4)],12,28);g.fillStyle='#333';g.fillRect(30,46,68,22);});
+ for(let i=0;i<5;i++){const tp=new THREE.Mesh(new THREE.BoxGeometry(.1,.016,.064),[0,0,M({map:tapeT(['#c33','#38c','#e8c22a','#3a3','#999'][i])}),0,0,0].map(m=>m||M({color:0x222,roughness:.4})));tp.position.set(RW-.2+(i%2)*.01,.765+i*.017,.95+(i%3)*.01);tp.rotation.y=(rnd()-.5)*.4;tp.castShadow=true;add(tp);}
+ const mug=lathe([[0,0],[.035,0],[.038,.09],[.035,.09],[.032,.004],[0,.004]],20);add(mesh(mug,MS(0xd8cfc0,{roughness:.4}),RW-.42,.775,1.12));for(let i=0;i<4;i++)add(mesh(new THREE.CylinderGeometry(.004,.004,.15,6),MS([0xe8c22a,0x2255aa,0xc33,0x333][i]),RW-.42+(i-1.5)*.01,.86,1.12+(i%2)*.01,(rnd()-.5)*.3,0,(rnd()-.5)*.3));
+ const papT=ctex(256,330,(g,w,h)=>{g.fillStyle='#ece6d4';g.fillRect(0,0,w,h);g.fillStyle='rgba(40,50,90,.6)';for(let l=0;l<14;l++)g.fillRect(18,26+l*20,w-40-rnd()*80,3);blot(g,w*.7,h*.3,40,'rgba(120,90,40,.25)');});
+ for(let i=0;i<3;i++){const pp=new THREE.Mesh(new THREE.PlaneGeometry(.21,.28),M({map:papT,roughness:.95}));pp.rotation.set(-Math.PI/2,0,(rnd()-.5)*.6);pp.position.set(RW-.36+i*.03,.759+i*.001,.78+i*.06);add(pp);}
+ // porta-retrato: eu e o Rafa (silhuetas, foto desbotada)
+ const phT=ctex(160,200,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c9b48a');gr.addColorStop(1,'#7a6a4e');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(60,40,30,.75)';for(const [x,s] of [[52,1],[108,.95]]){g.beginPath();g.arc(x,80,20*s,0,7);g.fill();g.beginPath();g.ellipse(x,160,34*s,52,0,Math.PI,0);g.fill();}g.fillStyle='rgba(255,240,200,.25)';g.fillRect(0,0,w,h);});
+ const fr=new THREE.Group();fr.add(mesh(new THREE.BoxGeometry(.13,.16,.012),MS(0x3a2a1e,{roughness:.5})));fr.add(mesh(new THREE.PlaneGeometry(.1,.13),MS(0xffffff,{map:phT,roughness:.4}),0,0,.007));fr.position.set(RW-.12,.84,1.2);fr.rotation.set(-.15,-Math.PI/2-.3,0);add(fr);
+ // luminária de mesa (apagada)
+ const lb=MS(0x2b4a3a,{roughness:.4,metalness:.4});add(mesh(new THREE.CylinderGeometry(.06,.07,.02,18),lb,RW-.12,.765,.4));add(mesh(new THREE.CylinderGeometry(.007,.007,.36,8),lb,RW-.12,.94,.4,0,0,.25));add(mesh(new THREE.ConeGeometry(.07,.11,18,1,true),lb,RW-.21,1.08,.4,0,0,-.9));
+ // cadeira
+ const chG=new THREE.Group();chG.position.set(1.48,0,.82);chG.rotation.y=Math.PI/2+.35;add(chG);const cw=M({map:woodT,color:0x6a4a30,roughness:.6});
+ const sb=new THREE.Mesh(new THREE.BoxGeometry(.4,.04,.4),cw);sb.position.y=.46;sb.castShadow=true;chG.add(sb);for(const [x,z] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.016,.014,.46,8),cw);l.position.set(x,.23,z);l.castShadow=true;chG.add(l);}
+ for(const x of [-.17,.17]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.45,8),cw);l.position.set(x,.7,-.18);chG.add(l);}const bk=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.02),cw);bk.position.set(0,.85,-.18);chG.add(bk);
+ const shirt=new THREE.Mesh(crumple(.36,.3,.05,5),M({map:fabricTex('#e8e0d0','rgba(0,0,0,.08)',4,6),roughness:1,side:THREE.DoubleSide}));shirt.position.set(0,.48,.02);chG.add(shirt);
+ solid(1.25,.6,1.72,1.05);
+ // mural de cortiça acima da mesa: mapa do campus, fotos, o post-it da senha
+ const muT=ctex(640,420,(g,w,h)=>{g.fillStyle='#9a7448';g.fillRect(0,0,w,h);grit(g,w,h,9000,.28);
+   g.save();g.translate(150,190);g.rotate(-.03);g.fillStyle='#e6e0c8';g.fillRect(-130,-150,260,300);g.strokeStyle='#7a8a9a';g.lineWidth=2;for(let i=0;i<9;i++){g.beginPath();g.moveTo(-120,-140+i*35);g.lineTo(120,-130+i*33);g.stroke();}
+   g.fillStyle='#8aa0b8';g.fillRect(-100,-100,60,40);g.fillRect(20,-60,70,50);g.fillRect(-80,30,90,60);g.fillStyle='#222';g.font='700 16px Archivo Narrow';g.fillText('CRUSP',-30,-120);g.font='13px Archivo Narrow';g.fillText('bloco A',-98,-108);g.fillText('bloco E',22,-68);
+   g.strokeStyle='#c22';g.lineWidth=4;g.beginPath();g.moveTo(-90,-95);g.lineTo(-50,-65);g.moveTo(-50,-95);g.lineTo(-90,-65);g.stroke();g.fillStyle='#c22';g.font='italic 15px Caveat,cursive';g.fillText('caixa d’água',-100,-45);g.restore();
+   for(const [x,y,r] of [[360,90,.08],[470,110,-.06],[400,250,.04]]){g.save();g.translate(x,y);g.rotate(r);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-48,-58,100,120);g.fillStyle='#f4f0e6';g.fillRect(-50,-60,100,120);const gg=g.createLinearGradient(0,-50,0,30);gg.addColorStop(0,'#b8a27a');gg.addColorStop(1,'#5a4a3a');g.fillStyle=gg;g.fillRect(-42,-52,84,84);g.fillStyle='rgba(40,30,20,.6)';g.beginPath();g.arc(-8,-14,12,0,7);g.fill();g.fillRect(-22,0,30,32);g.restore();}
+   g.save();g.translate(545,300);g.rotate(.09);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-58,-56,120,116);g.fillStyle='#f2e45a';g.fillRect(-60,-60,120,116);g.fillStyle='#1b2a6a';g.font='19px Caveat,cursive';g.textAlign='center';
+   ['senha de tudo:','o nº do nosso ap','de trás pra frente','  :)  — R.'].forEach((t,i)=>g.fillText(t,0,-30+i*24));g.restore();
+   for(const [x,y] of [[150,40],[360,30],[470,48],[400,190],[545,240]]){g.fillStyle='#c22';g.beginPath();g.arc(x,y,6,0,7);g.fill();}
+   g.fillStyle='rgba(150,120,60,.18)';g.fillRect(0,0,w,h);});
+ const mu=new THREE.Mesh(new THREE.PlaneGeometry(.95,.62),M({map:muT,roughness:.95}));mu.position.set(RW-.012,1.6,.85);mu.rotation.y=-Math.PI/2;mu.receiveShadow=true;add(mu);
+ for(const [z,y,w,h] of [[.36,1.28,.02,.66],[1.34,1.28,.02,.66]])bx(.02,h,w,M({map:woodT}),RW-.02,y,z);for(const y of [1.28,1.91])bx(.02,.02,1.0,M({map:woodT}),RW-.02,y,.35);
+ // ---- guarda-roupa (parede leste), uma porta entreaberta
+ const wrM=M({map:woodT,color:0xcbb89a,roughness:.65});bx(.55,2.0,.75,wrM,RW-.56,0,1.85);for(const y of [.02,1.98])bx(.56,.02,.76,M({color:0x5a4a3a}),RW-.565,y,1.845);
+ bx(.004,1.9,.002,mBlack,RW-.565,.05,2.22);for(const z of [2.16,2.28])bx(.015,.14,.02,mMetal,RW-.575,1.0,z);
+ const wd=new THREE.Group();wd.position.set(RW-.565,0,2.6);wd.rotation.y=-.5;add(wd);const wdl=new THREE.Mesh(new THREE.BoxGeometry(.02,1.9,.37),wrM);wdl.position.set(0,1.0,-.185);wdl.castShadow=true;wd.add(wdl);
+ const coat=new THREE.Mesh(crumple(.3,.8,.06,13),M({map:fabricTex('#3a3a46','rgba(0,0,0,.1)',4,6),roughness:1,side:THREE.DoubleSide}));coat.rotation.set(0,0,Math.PI/2);coat.position.set(RW-.3,1.3,2.4);add(coat);
+ solid(RW-.6,1.83,RW,2.62);
+ // ---- violão encostado na parede
+ const vg=new THREE.Group();const vw=MS(0xc08a4a,{roughness:.35,metalness:.05}),vd=MS(0x3a2010,{roughness:.4});
+ const body=new THREE.Shape();body.moveTo(0,-.24);body.bezierCurveTo(.2,-.24,.2,-.02,.11,.02);body.bezierCurveTo(.16,.1,.14,.2,0,.21);body.bezierCurveTo(-.14,.2,-.16,.1,-.11,.02);body.bezierCurveTo(-.2,-.02,-.2,-.24,0,-.24);
+ const bg=new THREE.ExtrudeGeometry(body,{depth:.09,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2});bg.translate(0,0,-.045);vg.add(mesh(bg,vw));
+ vg.add(mesh(new THREE.CircleGeometry(.045,24),MS(0x0a0604),0,.02,.052));vg.add(mesh(new THREE.TorusGeometry(.05,.004,6,24),vd,0,.02,.052));vg.add(mesh(new THREE.BoxGeometry(.1,.02,.012),vd,0,-.14,.055));
+ vg.add(mesh(new THREE.BoxGeometry(.05,.46,.025),vd,0,.44,.03));vg.add(mesh(new THREE.BoxGeometry(.07,.15,.02),vd,0,.74,.025));for(let i=0;i<6;i++){vg.add(mesh(new THREE.CylinderGeometry(.0008,.0008,.84,3),metal,-.015+i*.006,.27,.06));vg.add(mesh(new THREE.CylinderGeometry(.005,.005,.02,6),metal,(i<3?-.045:.045),.7+(i%3)*.035,.02,0,0,Math.PI/2));}
+ vg.position.set(.13,.26,2.55);vg.rotation.set(0,Math.PI/2,-.22);add(sh(vg));solid(0,2.35,.3,2.75);
+ // ---- caixas de mudança (ele ia embora?)
+ const boxT=t=>ctex(256,192,(g,w,h)=>{g.fillStyle='#b8925e';g.fillRect(0,0,w,h);grit(g,w,h,3000,.12);g.fillStyle='rgba(90,60,30,.3)';g.fillRect(0,h*.45,w,10);g.fillStyle='#1a1a1a';g.font='700 34px Caveat,cursive';g.textAlign='center';g.fillText(t,w/2,h*.75);});
+ for(const [x,y,z,w,h,d,t,r] of [[.38,0,3.0,.5,.36,.4,'RAFA · LIVROS',.05],[.4,.36,2.98,.42,.3,.36,'DISCOS / FITAS',-.12],[.85,0,3.12,.36,.3,.34,'COZINHA',.3]]){const bm=M({map:boxT(t),roughness:.95});const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[bm,bm,M({color:0xb8925e,roughness:.95}),bm,bm,bm]);b.position.set(x,y+h/2,z);b.rotation.y=r;b.castShadow=true;b.receiveShadow=true;add(b);
+   const tp=new THREE.Mesh(new THREE.PlaneGeometry(w*.98,.05),M({color:0xc8b07a,roughness:.4}));tp.rotation.set(-Math.PI/2,0,r);tp.position.set(x,y+h+.001,z);add(tp);}
+ solid(.1,2.75,1.05,3.32);
+ // ---- tapete, roupas, tênis, relógio
+ DET.rug(rafaScene,1.25,1.75,.85,1.25,DET.rugT('#2a4a3a','#e8c22a','#8a2a1e'));
+ DET.clothes(rafaScene,.95,2.45);DET.shoe(rafaScene,1.15,2.9,.4,'#2a2a2a');DET.shoe(rafaScene,1.3,2.95,-.3,'#2a2a2a',1.2);
+ DET.clock(rafaScene,1.95,2.05,.035,0);
+ // lâmpada pendurada no teto
+ add(mesh(new THREE.CylinderGeometry(.003,.003,.45,4),MS(0x111111),1.1,RH-.225,1.7));RAFA.bulbM=new THREE.MeshStandardMaterial({color:0xeeeeee,emissive:0x000000,roughness:.2});add(mesh(new THREE.SphereGeometry(.045,14,10),RAFA.bulbM,1.1,RH-.48,1.7));
+ RAFA.bulb=new THREE.PointLight(0xffd8a0,0,7,1.5);RAFA.bulb.position.set(1.1,RH-.55,1.7);RAFA.bulb.castShadow=true;RAFA.bulb.shadow.mapSize.set(512,512);RAFA.bulb.shadow.bias=-.004;add(RAFA.bulb);
+ RAFA.amb=new THREE.HemisphereLight(0x8a8478,0x2a2018,.32);add(RAFA.amb);
+ const fill=new THREE.PointLight(0xffa060,.5,5,1.6);fill.position.set(1.1,1.4,.6);add(fill);
+ scene=prevS;solids=prevSol;}
+function rafaTick(dt,t){if(S.room!=='rafa'||!RAFA.built)return;const on=power()&&!!S.bk.quartos;RAFA.bulb.intensity=on?1.6:0;RAFA.bulbM.emissive.setHex(on?0xffd8a0:0);RAFA.sun.intensity=1.8+.2*Math.sin(t*.37);}
+// ---- entrar e sair
+function enterRafa(){if(leaving)return;buildRafa();leaving=true;S.phase='transition';sfx('steps');fade(()=>{goTo('rafa',1.4,RD-.55,Math.PI);S.phase='play';leaving=false;ui();showLoc('Bloco E · apartamento 507 · quarto do Rafa');
+  if(!S.f.rafaIn){S.f.rafaIn=1;say('O quarto do Rafa. A parede verde-água que ele mesmo pintou, descascando.','Caixas de mudança no canto. Ele estava indo embora?','Cheira a poeira e a incenso velho. E a alguma coisa que eu não sei dizer.');}});}
+function rafaToSala(){if(leaving)return;leaving=true;S.phase='transition';sfx('steps');fade(()=>{goTo('sala',1.4,.55,0);S.phase='play';leaving=false;ui();showLoc('Bloco E · apartamento 507 · sala');});}
+// ---- porta do Rafa na sala: chave, ideia (inteligência), sorte e força
+function rafaDoor(){if(S.f.rafaOpen){enterRafa();return;}
+  if(has('chaveRafa')){sfx('unlock');setTimeout(()=>sfx('creak'),300);S.f.rafaOpen=1;delete S.items.chaveRafa;openRafaDoor();note('Abri o quarto do Rafa com a chave reserva do vaso.');say('A chave entra. Gira duro, mas gira.','<em>Clac.</em>');setTimeout(enterRafa,1400);return;}
+  sfx('locked');S.f.rafaTries=(S.f.rafaTries||0)+1;
+  if(S.f.rafaTries===1){say('A porta do quarto do Rafa. Trancada.','Bato. Chamo o nome dele. Nada.');
+    if(luck('rafaKey')){S.f.keyHint=1;say('Espera.','O Rafa vivia se trancando pra fora. Ele enterrava uma chave reserva <em>no vaso da planta</em>, perto do sofá. Sorte eu lembrar disso agora.');toast('Sorte!');}
+    else if(!S.f.keyHint)think('rafaKey',80,['Uma ideia me vem: o Rafa vivia se trancando pra fora do quarto.','Ele escondia uma chave reserva em algum lugar da sala. Num lugar que ninguém mexe… <em>o vaso da planta?</em>']);return;}
+  const opts=[];if(AT('for')>=4)opts.push(['Arrombar com o ombro (força · gasta energia)',()=>{if(S.energy<25){say('Eu jogo o ombro na porta. Nada. Estou fraco demais agora.');energyAdd(-5);return;}energyAdd(-20);sfx('thud');S.f.rafaOpen=1;S.f.rafaForced=1;openRafaDoor();say('Eu tomo distância e jogo o ombro contra a porta.','Uma vez. Duas. Na terceira, a madeira em volta da fechadura racha.','Desculpa, Rafa.');setTimeout(enterRafa,1600);}]);
+  opts.push(['Deixar a porta',null]);
+  if(opts.length>1)choose('A porta do Rafa continua trancada.'+(S.f.keyHint?' A chave reserva devia estar no vaso.':''),opts);else say('Trancada.'+(S.f.keyHint?' A chave reserva… o vaso da planta, perto do sofá.':' Tem que ter outro jeito de entrar.'));}
+function openRafaDoor(){if(!SALA.rafaDoor)return;const g=SALA.rafaDoor;let a=0;const iv=setInterval(()=>{a+=.08;g.rotation.y=-Math.min(1.35,a);if(a>=1.35)clearInterval(iv);},30);}
+function planta(){if(S.f.rafaKeyFound){say('A planta morta. Já tirei a chave da terra.');return;}
+  if(S.f.keyHint||AT('per')>=4){S.f.rafaKeyFound=1;S.items.chaveRafa=1;sfx('pick');toast('Pegou: chave do quarto do Rafa');note('A chave reserva do Rafa estava enterrada no vaso.');
+    say(S.f.keyHint?'Eu enfio os dedos na terra seca do vaso.':'A terra do vaso está remexida num canto, diferente do resto, rachada de seca.','Lá embaixo, uma coisa dura. Uma chave pequena, com uma fita azul desbotada.','Um "R" escrito na fita. <em>A chave do quarto do Rafa.</em>');return;}
+  say('Uma planta que morreu faz muito tempo. As folhas viraram papel.','A terra do vaso está rachada de seca.');}
+// ---- dentro do quarto
+const CODE={v:[0,0,0]};
+function openCode(){$('#mCode').hidden=false;renderCode();if(document.pointerLockElement)document.exitPointerLock();}
+function renderCode(){$('#cdW').innerHTML=CODE.v.map((d,i)=>`<div class="wh"><button data-i="${i}" data-d="1">▲</button><b>${d}</b><button data-i="${i}" data-d="-1">▼</button></div>`).join('');
+  $('#cdW').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;CODE.v[i]=(CODE.v[i]+(+b.dataset.d)+10)%10;sfx('click');renderCode();});}
+function tryCode(){if(CODE.v.join('')==='705'){$('#mCode').hidden=true;openDrawer();}else{sfx('locked');$('#cdMsg').textContent='Não abre.';setTimeout(()=>$('#cdMsg').textContent='',1200);}}
+function openDrawer(){S.f.drawer=1;sfx('unlock');if(RAFA.lock)RAFA.lock.visible=false;S.items.lanterna=1;S.items.latas=(S.items.latas||0)+2;note('Na gaveta do Rafa: uma lanterna, duas latas e uma carta pra mim.');toast('Pegou: lanterna, 2 latas');
+  say('7-0-5. O cadeado abre com um estalo.','Dentro da gaveta: uma lanterna, duas latas de sardinha. E um envelope com o <em>meu</em> nome.','<em>"Se você acordar e eu não estiver aqui: não bebe da torneira. Nunca. A água boa é a da cota, no bloco A. Eu marquei no mapa. Desculpa por tudo. — R."</em>','O mapa do mural. O X vermelho na caixa d’água do bloco A.');}
+Object.assign(ACT,{
+ quartoRafa:rafaDoor,planta,
+ rPorta(){rafaToSala();},
+ rCama(){if(SEAT)return standUp();if(!S.f.rBed){S.f.rBed=1;say('A cama do Rafa. Desarrumada, como se ele tivesse levantado com pressa.','O cobertor ainda tem o formato de alguém.');return;}sitDown('camaRafa');},
+ rPoster(){say('Cartazes colados com fita crepe. "ÁGUA É DIREITO — NÃO À PRIVATIZAÇÃO". "Reggae na praça, sábado, 20h".','O Rafa nunca perdia um ato. Nem uma festa.');},
+ rMesa(){if(!S.f.rMesa){S.f.rMesa=1;say('A escrivaninha. Um toca-fitas, fitas com etiquetas escritas à mão: "mix 2033", "reggae raiz", "pra Lúcia".','Papéis com contas de água. Muitas contas, riscadas, refeitas.','Um porta-retrato: eu e ele, na escada do bloco. A foto desbotou até virar duas sombras.');}else say('Fitas, contas de água e a nossa foto desbotada.');},
+ rGaveta(){if(S.f.drawer){say('A gaveta aberta. Não sobrou mais nada nela.');return;}S.f.sawLock=1;
+  if(!S.f.lockSeen){S.f.lockSeen=1;say('A gaveta de cima tem um cadeado de três números.');
+    if(luck('rafaCode')){CODE.v=[7,0,5];say('Por impulso, eu giro 7, 0, 5. O número do ap, de trás pra frente, como o Rafa fazia com tudo.');toast('Sorte!');setTimeout(()=>{if($('#msg').hidden)openDrawer();else onDone=openDrawer;},50);return;}
+    if(S.f.sawPostit)think('rafaCode',45,['O post-it do mural: "o nº do nosso ap, de trás pra frente".','Nosso ap é o 507. De trás pra frente… <em>7-0-5.</em>']);}
+  openCode();},
+ rMural(){S.f.sawPostit=1;say('O mural de cortiça. Um mapa do CRUSP desenhado à mão, com um X vermelho no bloco A: "caixa d’água".','Fotos de gente que eu quase reconheço.','Um post-it amarelo: <em>"senha de tudo: o nº do nosso ap de trás pra frente :) — R."</em>');
+  if(S.f.lockSeen&&!S.f.drawer)think('rafaCode',45,['Senha de tudo… o cadeado da gaveta!','Nosso ap é o 507. De trás pra frente… <em>7-0-5.</em>']);},
+ rArmario(){if(!S.f.rArm){S.f.rArm=1;S.items.agua=(S.items.agua||0)+1;sfx('pick');toast('Pegou: 1 garrafa de água');say('O guarda-roupa está entreaberto. Metade das roupas sumiu. Os cabides vazios balançam.','No fundo, atrás de um casaco, uma garrafa de água lacrada. Escondida.');}else say('Cabides vazios e um casaco que ele não levou.');},
+ rViolao(){sfx('memory');say(S.f.rViol?'Passo os dedos nas cordas de novo. O som morre rápido.':'O violão dele. Faltam duas cordas, as outras estão enferrujadas.',S.f.rViol?'':'Eu passo os dedos. Um acorde torto, triste, enche o quarto e some.');S.f.rViol=1;},
+ rCaixas(){say('Caixas de papelão fechadas com fita: "RAFA · LIVROS", "DISCOS / FITAS", "COZINHA".','Ele estava se mudando. Ou fugindo.');},
+ rJanela(){say('A janela do Rafa também foi tapada com tábuas, do lado de fora.','Pelas frestas, a mesma luz laranja. O mesmo vento.');},
+});
+
+$('#cdTry').onclick=tryCode;$('#cdClose').onclick=()=>{$('#mCode').hidden=true;};
 const BKS=[['geral','GERAL'],['quartos','quartos'],['sala','sala'],['geladeira','geladeira'],['chuveiro','chuveiro']];
 let bkTrips=0,tubeFlick=0;
 function bkHint(t){$('#bkHint').innerHTML=t;}
@@ -1760,7 +2101,8 @@ $('#bkClose').onclick=()=>{$('#mBreak').hidden=true;if(S.f.power&&!S.f.powerSaid
 // sala per-frame: lights, fridge hum
 let humG=null,humV=-1;
 function hum(v){const a=AC;if(!a||v===humV)return;humV=v;if(!humG){if(v<=0)return;humG=a.createGain();humG.gain.value=0;const o=a.createOscillator();o.frequency.value=100;const og=a.createGain();og.gain.value=.25;o.connect(og);og.connect(humG);const s=a.createBufferSource();s.buffer=NB;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=170;s.connect(f);f.connect(humG);humG.connect(a.destination);o.start();s.start();}humG.gain.setTargetAtTime(v,a.currentTime,.4);}
-function salaTick(dt,t){SALA.roomGlow.intensity=S.f.lamp?.9:0;const on=salaLightOn();let k=on?1:0;
+function salaTick(dt,t){if(SALA.fanBlades){const sp=fanOn()?14:0;SALA.fanV=(SALA.fanV||0)+(sp-(SALA.fanV||0))*Math.min(1,dt*.8);SALA.fanBlades.rotation.z+=SALA.fanV*dt;}
+  radioSync();radioPlace();if(SALA.radio&&SALA.radio.userData.dial)SALA.radio.userData.dial.emissive.setHex(window.RADIO&&window.RADIO.on?0xffa030:0x1a1400);SALA.roomGlow.intensity=S.f.lamp?.9:0;const on=salaLightOn();let k=on?1:0;
   if(on&&tubeFlick>0){tubeFlick-=dt;k=Math.random()<.45?0:.85;}else if(on&&Math.random()<.0015)k=.55;
   SALA.tubeL.intensity=1.35*k;SALA.tubeL2.intensity=.5*k;SALA.tubeL3.intensity=.5*k;SALA.tubeM.emissive.setRGB(k*.95,k,k*.95);SALA.amb.intensity=on?.3:.14;
   SALA.fridgeLed.material.color.setHex(fridgeOn()?0x40ff70:0x111111);SALA.corr.intensity=2.6+.25*Math.sin(t*.7)+(Math.random()<.003?-1.2:0);
@@ -1770,9 +2112,9 @@ function salaTick(dt,t){SALA.roomGlow.intensity=S.f.lamp?.9:0;const on=salaLight
 const SKINS=['#f0caa6','#d9a57c','#b98258','#8a5a3c','#5e3b26','#3b2519'];
 const HAIRC=['#15100c','#3b2416','#7a4a22','#c9a265','#9a958e'];
 const SHIRTS=['#56606b','#7a2e2a','#2e4a3a','#c8c1b0','#2a2a30','#9b7a2e'];
-const ATTR=[['for','Força','arrombar, carregar, empurrar'],['res','Resistência','fome, sede, cansaço, dor'],['agi','Agilidade','escalar, correr, passar sem barulho'],['per','Percepção','notar detalhes, achar coisas'],['lab','Lábia','convencer, negociar, mentir'],['mem','Memória','lembrar do passado, de caminhos, de pessoas'],['sor','Sorte','o imprevisível']];
-const APTS=8;
-function defaultChar(){return {name:'',g:'',at:{for:1,res:1,agi:1,per:1,lab:1,mem:1,sor:1},look:null};}
+const ATTR=[['for','Força','arrombar portas, carregar, empurrar'],['res','Resistência','sede e fome caem mais devagar, cansa menos'],['int','Inteligência','resolver problemas: as ideias (insights) chegam mais rápido'],['agi','Agilidade','escalar, correr, passar sem barulho'],['per','Percepção','notar detalhes, achar coisas escondidas'],['lab','Lábia','convencer, negociar, mentir'],['mem','Memória','lembrar do passado, de caminhos, de pessoas'],['sor','Sorte','chance de descobrir a resposta de um enigma na hora (até 60% no máximo)']];
+const APTS=9;
+function defaultChar(){return {name:'',g:'',at:{for:1,res:1,int:1,agi:1,per:1,lab:1,mem:1,sor:1},look:null};}
 let CH=null,CTAB='corpo';
 const ptsLeft=()=>APTS-Object.values(CH.at).reduce((a,b)=>a+b-1,0);
 // rostos prontos (combinações de traços), por sexo
@@ -1799,7 +2141,7 @@ function randomLook(){const r=Math.random,pick=a=>a[r()*a.length|0],L=CH.look;co
   L.hair=pick(OPT.hair.slice(2)).at(0);L.beard=m?pick(OPT.beard).at(0):'nenhuma';L.top=pick(OPT.top.slice(0,m?6:7)).at(0);L.bottom=pick(OPT.bottom.slice(0,m?5:6)).at(0);L.shoes=pick(OPT.shoes.slice(1)).at(0);
   L.topC=pick(PAL.cloth);L.botC=pick(PAL.cloth.slice(2,7));L.shoeC=pick(PAL.cloth);L.s={};if(m)Object.assign(L.s,HUM.MALE_FACE());for(const [,list] of HUM.SLIDERS)for(const [k,,one] of list)if(!HUM.FAT_KEYS(k)&&r()<.3)L.s[k]=(L.s[k]||0)*.5+(one?r()*.6:(r()*2-1)*.45);
   L.face=null;}
-function startCreate(){CH=JSON.parse(JSON.stringify(Object.assign(defaultChar(),S.char||{})));if(!CH.at)CH.at=defaultChar().at;if(!CH.look)CH.look=JSON.parse(JSON.stringify(lookOf(S.char)));if(!CH.look.s)CH.look.s={};
+function startCreate(){CH=JSON.parse(JSON.stringify(Object.assign(defaultChar(),S.char||{})));if(CH.at&&CH.at.int==null)CH.at.int=1;if(!CH.at)CH.at=defaultChar().at;if(!CH.look)CH.look=JSON.parse(JSON.stringify(lookOf(S.char)));if(!CH.look.s)CH.look.s={};
   S.x=.8;S.z=1.35;S.rot=-Math.PI/2;VIEW='mirror';SALA.mirrorWiped.visible=true;applyLook(CH);$('#mCreate').hidden=false;CTAB='corpo';renderCreate();ui();if(document.pointerLockElement)document.exitPointerLock();}
 function renderCreate(){const L=CH.look;
   const seg=(key,opts,obj)=>`<div class="seg" data-k="${key}" data-o="${obj||'look'}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${getP(obj==='ch'?CH:L,key)===v?'on':''}">${l}</button>`).join('')}</div>`;
@@ -1845,7 +2187,7 @@ function renderCreate(){const L=CH.look;
     el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.c);sfx('soft');});const ci=el.querySelector('input');ci.oninput=()=>set(ci.value);});
   B.querySelectorAll('.cacts button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;sfx('soft');if(a==='rnd')randomLook();else{Object.assign(L,HUM.defaultChar(a));}lookChanged();renderCreate();});
   B.querySelectorAll('.faces button').forEach(b=>b.onclick=()=>{const sx=b.closest('.faces').dataset.sx,i=+b.dataset.f;const keep={};for(const [g,list] of HUM.SLIDERS.slice(7))for(const [k] of list)if(L.s[k])keep[k]=L.s[k];
-    const base=sx==='m'?HUM.MALE_FACE():{'cheek-inner':-.25,'eye-bag':.25};for(const k in FACES[sx][i][1])base[k]=(base[k]||0)*.4+FACES[sx][i][1][k];L.s=Object.assign(keep,base);L.face=sx+i;sfx('soft');lookChanged();renderCreate();});
+    const base=sx==='m'?HUM.MALE_FACE():Object.assign({},HUM.defaultChar('f').s);for(const k in FACES[sx][i][1])base[k]=(base[k]||0)*.4+FACES[sx][i][1][k];L.s=Object.assign(keep,base);L.face=sx+i;sfx('soft');lookChanged();renderCreate();});
   const nm=$('#cName');if(nm){nm.oninput=e=>{CH.name=e.target.value;validate();};renderAttrs();}else validate();}
 function renderAttrs(){$('#cAt').innerHTML=ATTR.map(([k,n,d])=>`<div class="at"><div><b>${n}</b><small>${d}</small></div><button type="button" data-k="${k}" data-d="-1" aria-label="menos ${n}">−</button><span class="v">${'●'.repeat(CH.at[k])}${'○'.repeat(5-CH.at[k])}</span><button type="button" data-k="${k}" data-d="1" aria-label="mais ${n}">+</button></div>`).join('');
   $('#cAt').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d,v=CH.at[k]+d;if(v<1||v>5||(d>0&&ptsLeft()<=0))return;CH.at[k]=v;sfx('soft');renderAttrs();});validate();}
@@ -1854,9 +2196,10 @@ $('#cOk').onclick=()=>{if($('#cOk').disabled)return;CH.name=CH.name.trim();S.cha
   say(`Sou eu. <em>${esc(CH.name)}</em>.`,`Vinte e nove anos. ${G('Mais velho','Mais velha','Mais velhe')} do que eu me lembrava. ${G('Mais magro','Mais magra','Mais magre')}. Os olhos fundos.`,'Sete anos.','Agora preciso de luz neste apartamento. O quadro de luz fica do lado da porta de entrada.');};
 function mirrorCam(dt){P.visible=true;poseP(false,dt);if(cam.near!==.68){cam.near=.68;cam.updateProjectionMatrix();}const ey=PERSON?eyePos(new THREE.Vector3()).y:1.55;cam.position.set(-.5,ey+.02,1.35);cam.lookAt(.8,ey-.2,1.35);const w=innerWidth,h=innerHeight;if(w>700)cam.setViewOffset(w,h,Math.min(380,w)/2,0,w,h);else cam.setViewOffset(w,h,0,h*.27,w,h);}
 // ---- moving between scenes ----
-function applyRoom(){const r=S.room;scene=r==='sala'?salaScene:r==='corredor'?corScene:roomScene;solids=r==='sala'?salaSolids:r==='corredor'?corSolids:roomSolids;IT=r==='sala'?salaIT:r==='corredor'?corIT:roomIT;scene.add(fpRig);cam.far=r==='corredor'?900:40;cam.updateProjectionMatrix();lookOut=false;P.visible=true;COR.sashes.visible=COR.panes.visible=true;scene.add(P);for(const k in markEls)markEls[k].style.display='none';camKey='';if(VIEW==='tp')pickCam();}
-function goTo(room,x,z,rot){S.room=room;S.x=x;S.z=z;S.rot=rot;S.pitch=-.08;applyRoom();}
-function roomExit(){if(S.room==='quarto'){if(S.f.doorOpen&&S.z>D-.3)leaveRoom();}else if(S.room==='sala'&&S.z<.1)enterRoom();}
+function applyRoom(){plugState();const r=S.room;if(r==='rafa')buildRafa();scene=r==='sala'?salaScene:r==='corredor'?corScene:r==='rafa'?rafaScene:roomScene;solids=r==='sala'?salaSolids:r==='corredor'?corSolids:r==='rafa'?rafaSolids:roomSolids;IT=r==='sala'?salaIT:r==='corredor'?corIT:r==='rafa'?rafaIT:roomIT;scene.add(fpRig);cam.far=r==='corredor'?900:40;cam.updateProjectionMatrix();lookOut=false;P.visible=true;COR.sashes.visible=COR.panes.visible=true;scene.add(P);for(const k in markEls)markEls[k].style.display='none';camKey='';if(VIEW==='tp')pickCam();}
+const viewFor=r=>(r==='quarto'||r==='rafa'||!S.f.created)?'fp':'tp';
+function goTo(room,x,z,rot){S.room=room;S.x=x;S.z=z;S.rot=rot;S.pitch=-.08;VIEW=viewFor(room);eyeInit=false;applyRoom();ui();}
+function roomExit(){if(S.room==='quarto'){if(S.f.doorOpen&&S.z>D-.3)leaveRoom();}else if(S.room==='sala'&&S.z<.1){if(S.x<2.2)enterRafa();else enterRoom();}else if(S.room==='rafa'&&S.z>RD-.3)rafaToSala();}
 function fade(cb){const b=$('#black');$('#btext').textContent='';b.style.opacity=0;b.hidden=false;setTimeout(()=>b.style.opacity=1,20);setTimeout(()=>{cb();b.style.opacity=0;setTimeout(()=>b.hidden=true,1400);},1450);}
 function goCorridor(){if(leaving)return;leaving=true;S.phase='transition';sfx('steps');fade(()=>{goTo('corredor',(DOORX(7)[0]+DOORX(7)[1])/2,.55,0);S.phase='play';leaving=false;ui();showLoc('Bloco E · 5º andar · corredor');
   if(!S.f.corIn){S.f.corIn=1;say('O corredor do quinto andar.','Folhas secas pelo chão. Caco de vidro. Metade das janelas está aberta, emperrada, ou sem vidro.','As luzes de emergência piscam laranja, num ritmo que não é de nenhum alarme.','Nenhuma porta aberta. Nenhum barulho. Só o vento passando pelas janelas.');}});}
@@ -1873,8 +2216,8 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 function showLoc(t){const l=$('#loc');l.textContent=t;l.classList.add('on');clearTimeout(showLoc.t);showLoc.t=setTimeout(()=>l.classList.remove('on'),3500);}
 
 /* ================= modals ================= */
-const anyModal=()=>!$('#mBreak').hidden||!$('#mCreate').hidden||!$('#mPhone').hidden||!$('#mDiary').hidden||!$('#mShelf').hidden||!$('#memory').hidden;
-function closeModals(){if(!$('#mDiary').hidden)closeDiary();$('#mPhone').hidden=true;$('#mShelf').hidden=true;$('#mBreak').hidden=true;}
+const anyModal=()=>!$('#mCode').hidden||!$('#mChoice').hidden||!$('#mRadio').hidden||!$('#mBag').hidden||!$('#mBreak').hidden||!$('#mCreate').hidden||!$('#mPhone').hidden||!$('#mDiary').hidden||!$('#mShelf').hidden||!$('#memory').hidden;
+function closeModals(){$('#mBag').hidden=true;$('#mCode').hidden=true;$('#mChoice').hidden=true;$('#mRadio').hidden=true;if(!$('#mDiary').hidden)closeDiary();$('#mPhone').hidden=true;$('#mShelf').hidden=true;$('#mBreak').hidden=true;}
 // phone
 let ptab='inicio';
 function togglePhone(){if(phoneBusy)return;if(!$('#mPhone').hidden){phoneClose();return;}if(!$('#msg').hidden||!$('#mDiary').hidden||!$('#mShelf').hidden)return;
@@ -1882,7 +2225,7 @@ function togglePhone(){if(phoneBusy)return;if(!$('#mPhone').hidden){phoneClose()
   phoneOpen();}
 function afterPhone(){if(phoneSawDate&&!S.f.phoneDate){S.f.phoneDate=1;if(S.f.cal)checkRealize();else{note('O celular diz 14 de março de 2041.');say('14 de março de 2041?','Isso não pode estar certo. O relógio deve ter desconfigurado.');}}}
 let phoneSawDate=false;
-const TABS=[['inicio','Início'],['mis','Missões'],['itens','Itens'],['notas','Notas'],['mem','Memórias'],['grav','Gravador']];
+const TABS=[['inicio','Início'],['mis','Missões'],['voce','Você'],['itens','Itens'],['notas','Notas'],['mem','Memórias'],['grav','Gravador']];
 function clock(){const base=Date.UTC(2041,2,14,3,12);const d=new Date(base+S.clockMin*60000);const hh=String(d.getUTCHours()).padStart(2,'0'),mm=String(d.getUTCMinutes()).padStart(2,'0');return {hm:hh+':'+mm,date:'sexta-feira, 14 de março de 2041'};}
 function renderPhone(){const c=clock();$('#pClock').textContent=c.hm;$('#pBat').textContent='bateria '+Math.floor(S.charge)+'%';
   $('#ptabs').innerHTML=TABS.map(([k,l])=>`<button class="${k===ptab?'sel':''}" data-k="${k}">${l}</button>`).join('');$('#ptabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ptab=b.dataset.k;renderPhone();sfx('soft');});
@@ -1891,6 +2234,8 @@ function renderPhone(){const c=clock();$('#pClock').textContent=c.hm;$('#pBat').
   else if(ptab==='itens'){const nm={celular:'Celular velho',carregador:'Carregador',latas:'Latas de comida',agua:'Garrafas de água',chave:'Chave do quarto'};const ks=Object.keys(S.items);
     sc.innerHTML='<h4>Mochila</h4>'+`<p style="font-size:12px;color:rgba(255,255,255,.6)">Água ${Math.round(S.water)}% · Comida ${Math.round(S.food)}% · Energia ${Math.round(S.energy)}%</p>`+(ks.length?'<ul>'+ks.map(k=>`<li>${nm[k]||k}${typeof S.items[k]==='number'&&S.items[k]>1?' × '+S.items[k]:''}${k==='agua'?'<button class="puse" data-u="agua">Beber</button>':k==='latas'?'<button class="puse" data-u="latas">Comer</button>':''}</li>`).join('')+'</ul>':'<p>Vazia.</p>');
     sc.querySelectorAll('.puse').forEach(b=>b.onclick=()=>{if(b.dataset.u==='agua'){if(drink('item'))toast('Bebi uma garrafa de água.');}else if(eat())toast('Comi uma lata. Feijão frio, mas é comida.');renderPhone();});}
+  else if(ptab==='voce'){const fx={for:`Força ${AT('for')}: ${AT('for')>=4?'consigo arrombar portas (gasta energia)':'portas trancadas precisam de chave'}`,res:`sede e fome caem ${Math.round((1.3-.12*AT('res'))*100)}% do normal`,int:`ideias chegam em ${Math.round([1.6,1.25,1,.6,.3][AT('int')-1]*100)}% do tempo`,agi:`corrida ${Math.round((.94+.03*AT('agi'))*100)}% · cansa menos correndo`,per:AT('per')>=4?'noto coisas escondidas sem precisar de pista':'só acho o que procuro com pista',lab:'conversas (em breve)',mem:'lembranças do passado ajudam nos enigmas',sor:`${Math.round(luckP()*100)}% de chance de acertar um enigma de cara`};
+    sc.innerHTML='<h4>'+esc(S.char&&S.char.name||'Você')+'</h4><ul class="mis" style="padding:0">'+ATTR.map(([k,n])=>`<li><b>${n}</b> ${'●'.repeat(AT(k))}${'○'.repeat(5-AT(k))}<br><small style="color:rgba(255,255,255,.6)">${fx[k]||''}</small></li>`).join('')+'</ul>';}
   else if(ptab==='mis'){sc.innerHTML='<h4>Missões</h4><ul class="mis" style="padding:0">'+MISSIONS.map(m=>`<li class="${m.done()?'ok':''}">${m.done()?'✓':'○'} ${m.t}</li>`).join('')+'</ul>';}
   else if(ptab==='notas'){sc.innerHTML='<h4>Notas</h4>'+(S.notes.length?'<ul>'+S.notes.map(n=>`<li>${n}</li>`).join('')+'</ul>':'<p>Nada ainda.</p>');}
   else if(ptab==='mem'){sc.innerHTML='<h4>Memórias</h4>'+(S.mems.length?S.mems.map(m=>`<p><b>${MEMS[m].t}</b><br>${MEMS[m].s}</p>`).join(''):'<p>Nenhuma lembrança recuperada.</p>');}
@@ -2038,12 +2383,13 @@ function dream(){S.phase='dream';$('#start').hidden=true;const d=$('#dream');d.h
   for(let i=0;i<3;i++)dreamT.push(setTimeout(()=>dreamSlide(i),i*3600));
   dreamT.push(setTimeout(()=>{if(PERSON&&ANIM)dreamStart3D();else dreamEnd();},3*3600));}
 function wake(){dreamT.forEach(clearTimeout);dreamT=[];document.body.classList.remove('dreaming');if(DR.on||scene===DR.scene){DR.on=false;$('#dtxt').classList.remove('on');applyRoom();P.rotation.set(0,S.rot,0);}$('#dream').hidden=true;const b=$('#black');b.hidden=false;b.style.opacity=1;$('#btext').textContent='Você acorda.';ac();ambience();
-  setTimeout(()=>{b.style.opacity=0;S.phase='play';ui();showLoc('Bloco E · apartamento 507 · quarto do meio');say('Escuro. O tipo de escuro que pesa.','Minha boca está seca como papel. As pernas fracas, como se não andassem há muito tempo.','Na mesa, uma luzinha verde pisca.');setTimeout(()=>b.hidden=true,1500);},1900);}
-function ui(){$('#cross').hidden=VIEW!=='fp'||S.phase!=='play';$('#pcHint').textContent=VIEW==='fp'?'WASD andar · F correr · mouse olhar (clique) · E usar · Tab celular':'WASD andar · F correr · E usar · Tab celular';$('#touch').hidden=!isTouch;$('#pcHint').hidden=isTouch;document.body.classList.toggle('touch',isTouch);}
+  const inBed=wakeInBed();
+  setTimeout(()=>{b.style.opacity=0;S.phase='play';ui();showLoc('Bloco E · apartamento 507 · quarto do meio');if(inBed||wakeInBed())setTimeout(riseFromBed,2600);say('Escuro. O tipo de escuro que pesa.','Minha boca está seca como papel. As pernas fracas, como se não andassem há muito tempo.','Na mesa, uma luzinha verde pisca.');setTimeout(()=>b.hidden=true,1500);},1900);}
+function ui(){$('#cross').hidden=VIEW!=='fp'||S.phase!=='play';$('#pcHint').textContent=VIEW==='fp'?'WASD andar · F correr · mouse olhar (clique) · E usar · I mochila · Tab celular':'WASD andar · F correr · E usar · I mochila · Tab celular';$('#touch').hidden=!isTouch;$('#bBag').hidden=!S.f.bag;$('#pcHint').hidden=isTouch;document.body.classList.toggle('touch',isTouch);}
 $('#bStart').onclick=()=>{S=fresh();VIEW='fp';applyRoom();dream();};$('#bSkip').onclick=wake;
 try{if(savesList().length)$('#bCont').hidden=false;}catch(e){}
 $('#bCont').onclick=()=>openSaves('start');
-function restoreScene(){if(S.f.food)shelfTaken();if(!S.bk)S.bk=fresh().bk;if(!S.room)S.room='quarto';VIEW=S.f.created?'tp':'fp';if(S.f.created){applyLook(S.char);SALA.mirrorWiped.visible=true;}applyRoom();if(S.f.lamp){bulbM.color.setHex(0xfff1c8);}if(S.plugged)setDesk(true);if(S.f.doorOpen)doorPivot.rotation.y=-1.35;}
+function restoreScene(){setTimeout(plugState,0);if(S.f.rafaOpen&&SALA.rafaDoor)SALA.rafaDoor.rotation.y=-1.35;else if(SALA.rafaDoor)SALA.rafaDoor.rotation.y=0;if(S.f.drawer){buildRafa();RAFA.lock.visible=false;}if(S.f.food)shelfTaken();if(!S.bk)S.bk=fresh().bk;if(!S.room)S.room='quarto';VIEW=viewFor(S.room);if(S.f.created){applyLook(S.char);SALA.mirrorWiped.visible=true;}applyRoom();if(S.f.lamp){bulbM.color.setHex(0xfff1c8);}if(S.plugged)setDesk(true);if(S.f.doorOpen)doorPivot.rotation.y=-1.35;}
 
 /* ================= loop ================= */
 let last=performance.now();

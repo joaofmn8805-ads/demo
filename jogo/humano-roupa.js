@@ -158,8 +158,10 @@ function buildHair(person,c){const style=c.hair;const out=[];if(!style||style===
   const back=new THREE.Vector3(f.c.x,f.c.y-f.r.y*.9,f.c.z-f.r.z*1.6);
   const sideT=(p)=>{const sd=Math.sign(p.x-f.c.x)||1;return new THREE.Vector3(f.c.x+sd*f.r.x*1.5,f.c.y-f.r.y*1.4,f.c.z-f.r.z*.35);};
   if(style==='curto'||style==='topete'){
-    add(3400,s=>{const top=style==='topete'&&s.n.z>.2&&s.n.y>.2;const L=top?.07:.05;
-      return {pts:growStrand(s.p,s.n,f,{len:L*(.8+rnd.f()*.4),seg:5,target:p=>top?new THREE.Vector3(f.c.x,f.c.y+f.r.y*1.6,f.c.z-f.r.z*.4):back.clone(),fallY:.5,hug:1.0,lift:top?.9:.2}),n:s.n,u:rnd.f(),w:.009};});
+    // curto: fios deitados, penteados para trás e para os lados, cobrindo bem o couro
+    const sideB=p=>{const sd=Math.sign(p.x-f.c.x)||1;return new THREE.Vector3(f.c.x+sd*f.r.x*1.3,f.c.y-f.r.y*.9,f.c.z-f.r.z*.6);};
+    add(5600,s=>{const top=style==='topete'&&s.n.z>.2&&s.n.y>.2;const L=top?.07:.042;const side=Math.abs(s.n.x)>.55;
+      return {pts:growStrand(s.p,s.n,f,{len:L*(.8+rnd.f()*.4),seg:6,target:p=>top?new THREE.Vector3(f.c.x,f.c.y+f.r.y*1.6,f.c.z-f.r.z*.4):(side?sideB(p):back.clone()),fallY:.5,hug:1.006,grow:.012,lift:top?.9:.04}),n:s.n,u:rnd.f(),w:.011};});
   }else if(style==='longo'||style==='medio'||style==='franja'){
     const L=style==='longo'?.46:.24;
     add(5200,s=>{const fr=style==='franja'&&s.n.z>.0&&s.n.y>.15&&Math.abs(s.p.x-f.c.x)<f.r.x*.6;
@@ -212,7 +214,7 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
   if(c.top&&c.top!=='nenhum'){const sleeve={regata:-1,camiseta:.42,listrada:.42,camisa:2,moletom:2,manga:2,vestido:.3}[c.top]??.42;
     const lowY=c.top==='vestido'?-0.02:(c.top==='moletom'?-0.02:0.0);
     const scoop={regata:.03,vestido:.025,camiseta:.012,listrada:.012}[c.top]||.004;
-    const mask=b=>{const y=V[b*3+1],z=V[b*3+2],x=V[b*3];const cut=neckY+(z<0?.018:0)-Math.max(0,z)/.09*scoop*Math.max(0,1-Math.abs(x)/.06);if(y>cut+2.2*Math.max(0,Math.abs(x)-.048))return 0;if(weightIn(neckB,b)>.45)return 0;
+    const mask=b=>{const y=V[b*3+1],z=V[b*3+2],x=V[b*3];const cut=neckY+(z<0?.018:0)-Math.max(0,z)/.09*scoop*Math.max(0,1-Math.abs(x)/.06);{const ax=Math.max(0,Math.abs(x)-.035);if(y>cut+ax*ax*14+ax*.6)return 0;}if(weightIn(neckB,b)>.45)return 0;
       if(weightIn(handB,b)>.3||weightIn(fingB,b)>.1)return 0;
       const hem=c.top==='vestido'?-.02:c.top==='moletom'?-.02:.0;if(y<hem)return 0;
       const wt=weightIn(torsoB,b)+weightIn(hipsB,b)+weightIn(neckB,b)+weightIn(ulegB,b);
@@ -220,11 +222,11 @@ function buildClothes(person,c){const D=HUM._D();const P=person.P,V=D.baseV;cons
       if(c.top==='regata'){if(wa>.35)return 0;if(Math.abs(V[b*3])>.13&&y>.38)return 0;}
       else{if(wa>0&&tArm(b)<sleeve)w+=wa;if(sleeve>1){w+=wa+wf*(tFore(b)<.96?1:0);}}
       return w>.5?1:0;};
-    const off=c.top==='moletom'?.011:c.top==='camisa'?.008:.0075;
-    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?30:24,smoothK:.6,minK:.15,edgeSmooth:25});
+    const off=c.top==='moletom'?.013:c.top==='camisa'?.01:.0095;
+    const g=shell(person,'body',mask,b=>off+(V[b*3+1]<.1?.006:V[b*3+1]<.18?.003:0),{smooth:c.top==='moletom'?30:24,smoothK:.6,minK:.6,edgeSmooth:90});
     if(g)parts.push(['top',g,KIND[c.top]||0,colsFor('top',c)]);
     for(let b=0;b<D.nv;b++)if(mask(b))hidden[b]=1;
-    if(g&&g.userData.edge)for(const b of g.userData.edge)hidden[b]=0;}
+    if(g&&g.userData.edge)for(const b of g.userData.edge)if(V[b*3+1]<.5)hidden[b]=0;}
   // ---- parte de baixo
   if(c.bottom&&c.bottom!=='nenhum'&&c.top!=='vestido'){const len={calca:.97,jeans:.97,moletomcalca:.95,bermuda:.25,shorts:-0.35}[c.bottom]??.97;
     if(c.bottom==='saia'){/* malha auxiliar de saia */}

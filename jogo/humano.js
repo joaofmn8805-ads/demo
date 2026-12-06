@@ -42,12 +42,12 @@ HUM.SLIDERS=[
 
 // traços de base para um rosto claramente masculino
 HUM.MALE_FACE=()=>({'chin-bones':.45,'chin-width':.35,'chin-height':.15,'head-square':.35,'eyebrows-trans-depth':.35,'eyebrows-angle':-.15,'forehead-trans':.15,'nose-scale-horiz':.2,'nose-scale-depth':.15,'nose-width1':.2,
-  'eye-scale':-.15,'eye-height2':-.15,'mouth-upperlip-volume':-.25,'mouth-lowerlip-volume':-.1,'mouth-scale-horiz':.1,'cheek-volume':-.3,'cheek-inner':-.25,'neck-scale-horiz':.35,'measure-shoulder-dist':.25,'torso-vshape':.2,'eye-bag':.25});
+  'eye-scale':-.15,'eye-height2':-.15,'mouth-upperlip-volume':-.25,'mouth-lowerlip-volume':-.1,'mouth-scale-horiz':.1,'cheek-volume':-.12,'cheek-inner':-.1,'neck-scale-horiz':.35,'measure-shoulder-dist':.25,'torso-vshape':.2,'eye-bag':.05});
 HUM.FAT_KEYS=k=>/fat|double|pregnant/.test(k);
 HUM.defaultChar=function(sex){const m=sex==='m';return {
   sex:m?1:0, musc:m?.42:.38, fat:.18, height:m?1.76:1.64, af:.34, as:.33, ca:.33, cup:.45, firm:.5,
-  s:m?HUM.MALE_FACE():{'cheek-inner':-.25,'eye-bag':.25}, // sliders -1..1 (sete anos dormindo: rosto um pouco fundo)
-  skin:'#b98a68', freckles:0, blush:.35, eyeC:'#5a3a22', browC:'#2a1d14', browT:.6, browS:0,
+  s:m?HUM.MALE_FACE():{'cheek-inner':-.08,'eye-bag':.04,'eye-scale':.1,'mouth-upperlip-volume':.15,'nose-scale-horiz':-.1}, // sliders -1..1 (sete anos dormindo: rosto um pouco fundo)
+  skin:'#c49a7c', freckles:0, blush:.35, eyeC:'#5a3a22', browC:'#2a1d14', browT:.6, browS:0,
   lips:'#a85d55', lipstick:0, liner:0, shadow:0,
   hair:m?'curto':'longo', hairC:'#21170f', beard:m?'sombra':'nenhuma', lashes:1,
   top:'camiseta', topC:'#56606b', bottom:'calca', botC:'#2c3546', shoes:'tenis', shoeC:'#e8e4da', socks:1};};
