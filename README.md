@@ -27,21 +27,23 @@ Demo jogável de **Sono Profundo**, um jogo 3D de sobrevivência com câmeras fi
 
 ## O que tem na demo
 
-- O quarto do meio: o sonho, o escuro, a luminária, a mochila, o celular carregando, a janela, a comida, a estante, o diário, o calendário e a porta.
-- A sala do apartamento: o espelho com a criação de personagem, o quadro de luz e os bilhetes antigos.
-- O corredor do 5º andar: as portas dos outros apartamentos, a barricada e a vista da janela.
+- Criação de personagem completa no espelho (corpo, rosto, olhos, boca, nariz, pele, cabelo, roupas), com reflexo de verdade.
+- Movimentos de captura de movimento (mocap), primeira pessoa mostrando só as mãos.
+- Energia, água e comida: sente no sofá, na cadeira ou deite na cama para descansar; beba água na geladeira e coma.
+- Se uma barra zerar, você tem 6 minutos para se recuperar ou morre; dá para recomeçar ou voltar a um save.
+- Celular com missões, itens e gravador com até 10 saves (que podem ser apagados).
+- O quarto, a sala e o corredor do 5º andar, e sonhos estranhos.
 
 ## Estrutura
 
 ```
-index.html        página inicial (com o pedido de doação)
-jogo/index.html   o jogo inteiro, num arquivo só (three.js r128)
-jogo/tex/         imagem usada no sonho do início
-jogo/personagem.js a personagem 3D (modelo do Mixamo embutido)
-src/              as partes do código em separado, para consulta
+index.html          página inicial (com o pedido de doação)
+jogo/index.html     o jogo (three.js r128)
+jogo/humano*.js     personagem 3D: malha, roupas, pele e animações
+jogo/*-bin.txt      dados binários (malha e animações) em base64
+jogo/tex/           texturas
+src/                partes antigas do código, para consulta
 ```
-
-O jogo roda a partir de `jogo/index.html`. Os arquivos em `src/` são as mesmas partes já incluídas nele, separadas por cena (quarto, sala, corredor, personagem, mãos e celular).
 
 ## Apoie
 
